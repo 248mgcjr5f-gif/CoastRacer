@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Coast Racer</title>
+<meta name="claude:search" content="Coast Racer is een 3D-arcaderacegame in de geest van de klassieke strandracers uit de jaren 80. Yvan rijdt met een open roadster door negen landschappen, kiest bij elke splitsing een route, pikt lifters op, haalt vijf rivalen met eigen racewagens in en racet tegen de klok. Zonnige kusten, tunnels, neonstad bij nacht en eigen synthwave-muziek. Met topscores op drie letters, zoals in de speelhal. Speelbaar met touch, toetsenbord en gamepad.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,700;1,800&family=Mr+Dafoe&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#1a1230;--cream:#fff3df;--coral:#ff4f6d;--sun:#ffd23f;--teal:#17b3ac;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(16px,env(safe-area-inset-left,0px));--r:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--cream);font:500 18px/1.35 "Barlow Condensed","Arial Narrow",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
+.btn{display:block;padding:13px 26px 14px;min-height:52px;font-weight:800;font-style:italic;font-size:25px;line-height:1;text-align:left;background:var(--cream);color:var(--ink);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:transform .12s,background .12s}
+.btn:active{transform:scale(.97)}.btn.go{background:var(--coral);color:#fff}.btn.sub{background:rgba(26,18,48,.72);color:var(--cream);font-size:20px;min-height:46px}
+@media(hover:hover){.btn:hover{transform:translateX(6px)}}
+#menu .row .btn{width:auto;flex:1 1 auto;font-size:16px!important;padding-inline:9px!important}
+</style>
+</head>
+<body data-mode="load">
+<canvas id="c" aria-label="Spelbeeld"></canvas>
+
+<style>
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;justify-items:center;padding:24px;background:linear-gradient(#2a1a5e,#b8407c 48%,#ff9a5a 70%,#2b1646 70.2%);transition:opacity .7s;z-index:20;text-align:center}
+body:not([data-mode=load]) #load{opacity:0;pointer-events:none}
+.logo{margin:0;font-weight:800;font-style:italic;line-height:.8;color:var(--cream);position:relative;display:inline-block;transform:rotate(-4deg);filter:drop-shadow(0 5px 0 rgba(26,18,48,.55))}
+.logo b{display:block;font-size:clamp(64px,17vmin,150px);letter-spacing:.01em;background:linear-gradient(#fff 10%,#ffe9a8 44%,#ff8a4a 52%,#ff4f6d 86%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .12em .05em 0}
+.logo i{font:400 clamp(74px,20vmin,178px)/.7 "Mr Dafoe","Brush Script MT",cursive;color:var(--sun);display:block;margin:-.26em 0 0 .42em;text-shadow:0 3px 0 #c22b52}
+#load .track{width:min(300px,70vw);height:8px;background:rgba(26,18,48,.55);margin-top:26px;overflow:hidden}#bar{height:100%;background:var(--sun);transform:scaleX(0);transform-origin:0 0;transition:transform .25s}
+#loadTxt{font-size:19px;color:#fff}
+</style>
+<div id="load"><div class="logo"><b>COAST</b><i>Racer</i></div><div class="track"><div id="bar"></div></div><div id="loadTxt">Laden</div></div>
+
+<style>
+#menu{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;padding:calc(var(--t) + 22px) var(--r) calc(var(--b) + 22px) max(var(--l),4vw);pointer-events:none;background:linear-gradient(90deg,rgba(26,18,48,.42),transparent 46%)}
+[data-mode=menu] #menu{display:flex}#menu button{pointer-events:auto}
+#menu nav{display:grid;gap:10px;justify-items:start;width:min(340px,100%)}#menu nav .btn{width:100%}
+#menu .row{display:flex;gap:8px;width:100%}#menu .row .btn{flex:1 1 auto;text-align:center;padding-inline:8px;font-size:16px;white-space:nowrap}
+#best{font-weight:700;font-size:20px;text-shadow:0 1px 6px #000a;min-height:1.3em}
+@media(orientation:portrait){#menu{background:linear-gradient(rgba(26,18,48,.30),transparent 34%,transparent 58%,rgba(26,18,48,.62));align-items:center}#menu nav{justify-items:center}#best{text-align:center}}
+@media(max-height:480px){#menu{padding-block:calc(var(--t) + 12px) calc(var(--b) + 12px)}#menu .logo b{font-size:60px}#menu .logo i{font-size:72px}#menu nav{width:290px;gap:7px}#menu .btn{min-height:44px;padding:9px 22px 10px;font-size:22px}#menu .btn.sub{font-size:18px;padding-inline:10px}}
+.sheet{position:fixed;inset:0;display:none;justify-items:center;align-items:safe center;padding:calc(var(--t) + 14px) 14px calc(var(--b) + 14px);background:rgba(26,18,48,.6);z-index:12;overflow:auto}.sheet.on{display:grid}
+.sheet>div{width:min(560px,100%);background:#241a42;padding:22px 22px 20px;border-radius:4px;box-shadow:0 0 0 2px #ffffff14,0 24px 60px #0008}
+.sheet h2{margin:0 0 4px;font-weight:800;font-style:italic;font-size:36px;line-height:1.05;color:#fff}.sheet p{margin:0 0 14px;color:#e9dcf2}
+#lands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}#lands button{aspect-ratio:1.25;position:relative;border-radius:3px;overflow:hidden;text-align:left}#lands span{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 5px;font-weight:700;font-size:16px;line-height:1.05;background:linear-gradient(transparent,rgba(26,18,48,.62) 38%,rgba(26,18,48,.86));color:#fff}@media(max-width:480px){#lands button{aspect-ratio:.94}#lands span{font-size:14px;padding:16px 5px 5px}}
+#how dl,#pR{display:grid;gap:0;margin:0 0 16px}#how dl div,#pR div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid #ffffff1c}#how dt{font-weight:800;font-style:italic;color:var(--sun)}#how dd,#pR dd{margin:0}
+.q{display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap}.q button{padding:10px 16px;min-height:44px;background:#ffffff14;font-weight:700;border-radius:3px}.q button.sel{background:var(--teal);color:#05201f}
+</style>
+<div id="menu">
+  <h1 class="logo"><b>COAST</b><i>Racer</i></h1>
+  <nav>
+    <div id="best"></div>
+    <button class="btn go" id="bStart" type="button">Start de race</button>
+    <button class="btn" id="bCruise" type="button">Cruisen zonder klok</button>
+    <div class="row"><button class="btn sub" id="bTop" type="button">Topscores</button><button class="btn sub" id="bGarage" type="button">Garage</button></div>
+    <div class="row"><button class="btn sub" id="bHow" type="button">Uitleg</button><button class="btn sub mute" type="button">Geluid: aan</button></div>
+  </nav>
+</div>
+<style>
+#garage{position:fixed;inset:0;display:none;pointer-events:none}[data-mode=garage] #garage{display:block;color:#1d1e22}#gpad{position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:grab}#gpad:active{cursor:grabbing}
+#garage header{width:fit-content;max-width:350px;padding:9px 13px 10px;background:#e4e6e9c7;border-radius:4px;position:absolute;top:calc(var(--t) + 16px);left:var(--l);right:var(--r);}#garage h2{margin:0;font-weight:800;font-style:italic;font-size:clamp(30px,6vmin,46px);line-height:1}#garage p{margin:4px 0 0;font-size:18px;color:#3c3e45;max-width:34ch}
+#garage footer{position:absolute;left:var(--l);right:var(--r);bottom:calc(var(--b) + 16px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none}#garage footer button{pointer-events:auto;min-height:46px;padding:9px 18px;font-weight:700;font-size:19px;background:#ffffffc4;border-radius:4px}#garage footer button:active{background:#ffffff40}#garage #gBack{background:var(--ink);color:var(--cream)}#garage #gRoof{background:var(--teal);color:#05201f}#garage #gNaast{background:var(--coral);color:#fff}#gWagen{display:block;font-weight:700;font-style:italic;font-size:21px;line-height:1.1;margin-top:3px;color:#b3203f}#gWagen:empty{display:none}
+</style>
+<div id="garage"><div id="gpad"></div><header><h2 id="gNaam">Yvans roadster</h2><b id="gWagen"></b><p id="gTxt"></p></header><footer><button type="button" id="gBack">Terug</button><button type="button" id="gNaast">Volgende wagen</button><button type="button" id="gRoof">Dak open</button><button type="button" data-view="schuin">Schuin achter</button><button type="button" data-view="voor">Voor</button><button type="button" data-view="zij">Zij</button><button type="button" data-view="wiel">Wielen</button><button type="button" data-view="cockpit">Interieur</button></footer></div>
+<div class="sheet" id="cruise"><div><h2>Waar begint de rit?</h2><p>Geen klok, geen einde. Alleen de weg, de radio en wie er meerijdt.</p><div id="lands"></div><button class="btn sub" type="button" data-close>Terug</button></div></div>
+<div class="sheet" id="how"><div><h2>Zo rijdt Yvan</h2><p>Haal vijf etappes voor de tijd op is. De klok is krap en past zich aan je vorige ritten aan. Bij elke splitsing kies je zelf waar de reis heen gaat.</p>
+  <dl>
+    <div><dt>Sturen</dt><dd>Sleep met je duim over het scherm, of gebruik de pijltjes of Q en D</dd></div>
+    <div><dt>Gas</dt><dd>Gaat vanzelf. Zelf doseren kan met pijl omhoog of Z</dd></div>
+    <div><dt>Bochten</dt><dd>Een scherpe bocht haal je niet vol gas: rem even, of drift. Links is de rustige route, rechts de lastige. Elk landschap heeft zijn vaste weg, dus je kunt ze leren</dd></div>
+    <div><dt>Drift</dt><dd>Tik op de rem terwijl je instuurt en hou de bocht vast. Laadt je turbo</dd></div>
+    <div><dt>Turbo</dt><dd>Turboknop of Shift. Rakelings inhalen laadt ook bij</dd></div>
+    <div><dt>Botsen</dt><dd>Verkeer, bomen, palen en rotsen geven niet mee: een harde klap kost 2 tot 4 seconden. Paaltjes en borden rij je omver</dd></div>
+    <div><dt>Lifters</dt><dd>Rem en stop in de gele cirkel rechts. Elke passagier geeft extra tijd en een eigen voordeel</dd></div>
+    <div><dt>Afzetten</dt><dd>De eerste rijdt twee etappes mee: stop bij haar halte in de blauwe cirkel voor 6 seconden extra. De tweede blijft tot de finish. Volg je haar wens bij een splitsing, dan krijg je punten en een volle turbo</dd></div>
+    <div><dt>Rivalen</dt><dd>Gust, Bea, Rico, Noa en Viktor rijden mee met hun eigen wagen. Inhalen geeft punten en turbo, missen kost niets. Bekijk ze van dichtbij in de garage</dd></div>
+    <div><dt>Topscores</dt><dd>De beste tien ritten, met je drie letters en een avatar. Wie je inhaalt, kun je daarna als avatar kiezen. Daag iemand uit met een link naar jouw score</dd></div>
+    <div><dt>Verder</dt><dd>C wisselt van camera, O opent of sluit het dak, M wisselt van nummer, P pauzeert. Een gamepad werkt ook</dd></div>
+  </dl>
+  <div class="q"><span>Beeld</span><button type="button" data-q="laag">Vlot</button><button type="button" data-q="midden">Mooi</button><button type="button" data-q="hoog">Maximaal</button></div>
+  <p style="font-size:14px;margin:0 0 12px">Mensmodellen: Microsoft Rocketbox Avatar Library, © 2020 Microsoft, MIT-licentie, aangepast. 3D met three.js. Muziek speciaal voor deze rit gemaakt.</p>
+  <button class="btn sub" type="button" data-close>Terug</button></div></div>
+
+<style>
+#hud{position:fixed;inset:0;display:none;pointer-events:none;text-shadow:0 1px 3px rgba(20,8,40,.75);font-variant-numeric:tabular-nums}[data-mode=race] #hud{display:block}
+#hud .top{position:absolute;top:calc(var(--t) + 10px);left:var(--l);right:var(--r);display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px}
+#hud small{display:block;font-size:15px;font-weight:700;opacity:.9;line-height:1}
+#score{font-weight:800;font-style:italic;font-size:30px;line-height:1}
+.clock{text-align:center;min-width:92px;padding:3px 20px 5px;background:rgba(26,18,48,.62);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}.clock b{display:block;font-weight:800;font-style:italic;font-size:54px;line-height:.9;color:var(--sun)}.nood .clock b{color:#ff5a5a;animation:pulse .5s infinite alternate}.nood .clock{background:rgba(70,10,24,.78)}#nood{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 22vmin rgba(255,30,50,.62)}.nood #nood{animation:nood .5s infinite alternate}@keyframes nood{from{opacity:.25}to{opacity:1}}@media(prefers-reduced-motion:reduce){.nood #nood{animation:none;opacity:.6}}@keyframes pulse{to{transform:scale(1.12)}}
+.endless .clock{visibility:hidden}
+.right{text-align:right}#stName{font-weight:800;font-style:italic;font-size:21px;line-height:1.05}
+#route{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}#route span{width:22px;height:7px;background:#ffffff45;overflow:hidden;transform:skewX(-20deg)}#route span::before{content:"";display:block;height:100%;background:var(--sun);transform:scaleX(var(--p,0));transform-origin:0 0}#route .done::before{transform:none;background:var(--teal)}
+#hud .tools{position:absolute;top:calc(var(--t) + 78px);right:var(--r);display:grid;gap:8px}.tools button{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:rgba(26,18,48,.5);display:grid;place-items:center}.tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#speed{position:absolute;right:var(--r);bottom:calc(var(--b) + 16px);text-align:right}#speed b{font-weight:800;font-style:italic;font-size:74px;line-height:.8}#speed .u{font-weight:700;font-size:18px;margin-left:6px}
+#speed .bar{width:210px;height:9px;background:rgba(26,18,48,.6);margin:9px 0 0 auto;transform:skewX(-20deg);overflow:hidden}#speed .bar i{display:block;height:100%;transform-origin:0 0;transform:scaleX(.3)}#rpm{background:linear-gradient(90deg,var(--teal) 62%,var(--sun) 80%,var(--coral) 92%)}#tb{background:var(--coral)}#turbo.full #tb{background:var(--sun)}#speed .lg{display:flex;justify-content:flex-end;gap:14px;font-size:17px;font-weight:700;margin-top:6px}
+#pass{position:absolute;left:var(--l);top:calc(var(--t) + 76px);display:none;align-items:center;gap:9px}#pass.on{display:flex}#pass img,#say img{border-radius:50%;background:linear-gradient(#ff9a5a,#ff4f6d);object-fit:cover}#pass img{width:50px;height:50px;border:2px solid var(--sun)}#passName{font-weight:800;font-style:italic;font-size:20px;line-height:1}#passPerk{font-size:15px;line-height:1.1}
+#lift{position:absolute;left:50%;top:calc(var(--t) + 98px);transform:translateX(-50%);display:none;gap:10px;align-items:center;white-space:nowrap;background:var(--sun);color:var(--ink);text-shadow:none;font-weight:800;font-style:italic;font-size:20px;padding:6px 18px 7px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}#lift.on{display:flex}#lift.hot{background:var(--coral);color:#fff;animation:pulse2 .35s infinite alternate}@keyframes pulse2{to{transform:translateX(-50%) scale(1.06)}}
+.rv{position:absolute;left:0;top:0;padding:3px 9px 4px;background:rgba(26,18,48,.66);color:var(--cream);font-weight:800;font-style:italic;font-size:18px;line-height:1;white-space:nowrap;margin-top:calc(var(--n,0)*-24px - 7px)}.rv span{color:var(--sun);margin-left:6px}.rv span:empty{display:none}.rv::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:calc(var(--n,0)*24px + 7px);margin-left:-1px;background:rgba(255,243,223,.75)}.cine .rv,.done .rv{display:none!important}
+#pops{position:absolute;left:50%;top:25%;transform:translateX(-50%);display:grid;justify-items:center;gap:2px}.pop{animation:pop 1.5s both;text-align:center;white-space:nowrap}.pop b{font-weight:800;font-style:italic;font-size:34px;line-height:1;color:#fff}.pop i{font-weight:800;font-size:26px;color:var(--sun);margin-left:10px}.pop.good b{color:#7cf5e6}.pop.bad b{color:#ff7a7a}.pop.bocht b{color:var(--sun)}@keyframes pop{0%{opacity:0;transform:translateY(16px) scale(.7)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+#say{position:absolute;left:50%;bottom:calc(var(--b) + 26px);transform:translate(-50%,20px);opacity:0;transition:.25s;display:flex;gap:12px;align-items:center;width:max-content;max-width:min(430px,calc(100vw - 32px));background:var(--cream);color:var(--ink);text-shadow:none;padding:8px 18px 8px 8px;border-radius:40px 40px 40px 6px}#say.on{opacity:1;transform:translate(-50%,0)}#say img{width:52px;height:52px;flex:none}#sayName{font-weight:800;font-style:italic;line-height:1;color:#c22b52}#sayTxt{font-size:19px;font-weight:500;line-height:1.15}
+#card{position:absolute;left:0;right:0;top:19%;text-align:center;opacity:0;pointer-events:none}#card.on{animation:card 3.4s both}#cardA{font:400 clamp(58px,13vmin,120px)/.9 "Mr Dafoe","Brush Script MT",cursive;color:var(--sun);text-shadow:0 3px 0 #c22b52,0 6px 22px #0008}#cardB{font-weight:700;font-style:italic;font-size:26px;margin-top:10px}#cardC{font-weight:800;font-style:italic;font-size:32px;color:#7cf5e6;line-height:1.1}#cardC span{display:inline-block;margin:0 .3em}@keyframes card{0%{opacity:0;transform:translateX(-60px)}12%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateX(60px)}}
+#count{position:absolute;left:0;right:0;top:22%;text-align:center;font-weight:800;font-style:italic;font-size:170px;line-height:1;opacity:0;color:var(--sun)}#count.on{animation:cnt .86s both}#count.go{font-size:110px;color:#fff}@keyframes cnt{0%{opacity:0;transform:scale(2)}20%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:scale(.8)}}
+#radio{position:absolute;left:var(--l);bottom:calc(var(--b) + 18px);display:flex;gap:10px;align-items:center;opacity:0}#radio.on{animation:rad 5s both}@keyframes rad{0%{opacity:0;transform:translateX(-30px)}8%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}#radio svg{width:34px;height:34px}#radioT{font-weight:800;font-style:italic;font-size:22px;line-height:1}
+#pad{position:absolute;inset:calc(var(--t) + 130px) 0 0 0;pointer-events:auto;touch-action:none;display:none}.touch #pad{display:block}
+#knob{position:fixed;width:118px;height:62px;margin:-31px 0 0 -59px;border-radius:40px;background:rgba(255,243,223,.20);box-shadow:inset 0 0 0 2px #fff6;display:none;place-items:center;pointer-events:none}#knob.on{display:grid}#knob i{width:50px;height:50px;border-radius:50%;background:var(--cream)}
+.pedals{display:none}.touch .pedals{display:flex;position:absolute;right:var(--r);bottom:calc(var(--b) + 22px);gap:12px;align-items:flex-end}.pedals button{pointer-events:auto;touch-action:none;border-radius:50%;font-weight:800;font-style:italic;font-size:19px;color:#fff;position:relative}
+#bBrake{width:84px;height:84px;background:rgba(26,18,48,.58);box-shadow:inset 0 0 0 3px #fff8}#bBrake.on{background:var(--coral)}#bTurbo{width:84px;height:84px;margin-bottom:58px;background:conic-gradient(var(--sun) calc(var(--t,0)*360deg),#0000 0) , rgba(26,18,48,.58)}#bTurbo::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#c22b52}#bTurbo.on::before{background:var(--coral)}#bTurbo span{position:relative}
+.touch #speed{right:auto;left:var(--l);text-align:left}.touch #speed b{font-size:58px}.touch #speed .bar{margin-left:4px;width:130px}.touch #speed .lg{justify-content:flex-start}.touch #turbo{display:none}.touch #radio{bottom:calc(var(--b) + 130px)}.touch #say{bottom:calc(var(--b) + 190px)}
+#skip{position:absolute;right:var(--r);bottom:calc(var(--b) + 30px);font-weight:700;font-size:18px;opacity:0;transition:opacity .3s}.cine #skip{opacity:.9}.cine #speed,.cine .pedals,.cine .tools,.cine #radio,.cine #lift,.cine #hint{display:none!important}#hud::before,#hud::after{content:"";position:absolute;left:0;right:0;height:0;background:#120c22;transition:height .5s}#hud::before{top:0}#hud::after{bottom:0;z-index:-1}.cine #hud::before,.cine #hud::after{height:7vh}.cine #say{bottom:calc(var(--b) + 8vh + 8px)!important}.cine #skip{bottom:calc(var(--b) + 1.6vh)}@media(orientation:portrait){.cine #skip{left:0;right:0;text-align:center;bottom:calc(var(--b) + 2vh)}}
+#hint{position:absolute;left:0;right:0;bottom:calc(var(--b) + 272px);text-align:center;font-weight:700;font-size:22px;display:none}#hint.on{display:block}
+@media(max-height:480px){.touch #say{bottom:calc(var(--b) + 14px)}#hint{bottom:90px}#card{top:22%}#hud .tools{grid-auto-flow:column;top:calc(var(--t) + 62px)}#bTurbo{margin-bottom:26px}#pops{top:30%}#lift{top:calc(var(--t) + 76px)}#lift.on~#pops{top:max(30%,calc(var(--t) + 122px))}}
+#lift.on~#pops{top:max(25%,calc(var(--t) + 148px))}
+@media(orientation:portrait){#pops,#lift.on~#pops{top:34%}}
+@media(max-width:480px){#score{font-size:25px}.clock b{font-size:46px}.clock{min-width:80px;padding-inline:14px}#stName{font-size:18px}#route span{width:14px}#count{font-size:140px}#count.go{font-size:92px}#lift{top:calc(var(--t) + 138px)}#card{left:10px;right:66px}#cardA{font-size:50px}#cardC{font-size:27px}}
+</style>
+<div id="nood"></div>
+<div id="hud">
+  <div id="pad"></div><div id="knob"><i></i></div>
+  <div class="top"><div><small id="scT">Score</small><div id="score">0</div><small id="km" style="margin-top:4px"></small></div><div class="clock"><small id="tijdT">Tijd</small><b id="time">92</b></div><div class="right"><div id="stName"></div><div id="route"></div></div></div>
+  <div class="tools"><button id="bPause" type="button" aria-label="Pauze"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="bCam" type="button" aria-label="Andere camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button id="bRoof" type="button" aria-label="Dak open of dicht"><svg viewBox="0 0 24 24"><path d="M2 17h20M4 17c0-1.500.5-3 2-3h1l3-6h5c2 0 4 3 5 6v3"/><path d="M10 14h9"/></svg></button><button id="bRadio" type="button" aria-label="Volgend nummer"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button></div>
+  <div id="pass"><img id="passImg" alt=""><div><div id="passName"></div><div id="passPerk"></div></div></div>
+  <div id="lift"><span id="liftTxt"></span><span id="liftD"></span></div>
+  <div id="borden"></div><div id="pops"></div><div id="card"><div id="cardA"></div><div id="cardB"></div><div id="cardC"></div></div><div id="count"></div>
+  <div id="skip">Tik om over te slaan</div>
+  <div id="hint">Sleep met je duim om te sturen</div>
+  <div id="radio"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><div><small>80s FM</small><div id="radioT"></div></div></div>
+  <div id="say"><img id="sayImg" alt=""><div><div id="sayName"></div><div id="sayTxt"></div></div></div>
+  <div id="speed"><b id="kmh">0</b><span class="u">km/u</span><div class="bar"><i id="rpm"></i></div><div id="turbo"><div class="lg"><span>Turbo</span></div><div class="bar" style="margin-top:3px"><i id="tb"></i></div></div><div class="lg"><span>Versnelling <span id="gear">1</span></span></div></div>
+  <div class="pedals"><button id="bBrake" type="button">Rem</button><button id="bTurbo" type="button"><span>Turbo</span></button></div>
+</div>
+
+<style>
+#panel{align-items:safe end;background:linear-gradient(transparent 10%,rgba(26,18,48,.85))}#panel>div{background:#241a42f2}#pR dt{color:#cdbfe0}#pR dd{font-weight:800;font-size:21px;text-align:right}#pR div{grid-template-columns:auto minmax(0,1fr)}#pB{color:var(--sun);font-weight:800;font-style:italic;font-size:24px;margin:0 0 10px}#pB:empty{display:none}.acts{display:grid;gap:9px}.acts .btn{width:100%}
+@media(orientation:landscape) and (min-width:760px){#panel{justify-items:end;align-items:safe center;background:linear-gradient(90deg,transparent 30%,rgba(26,18,48,.8))}#panel>div{width:min(430px,46vw);margin-right:3vw}}
+.done #pops,.done #say,.done #card,.done .pedals,.done #speed,.done .tools,.done #hint{display:none!important}
+@media(max-height:620px){.sheet h2{font-size:30px}}
+@media(max-height:760px){#panel>div{padding:14px 20px}#panel h2{font-size:30px}#pS{margin-bottom:6px}#pR{margin-bottom:12px}#pR div{padding:4px 0}#panel .btn{font-size:20px;padding-inline:18px;min-height:46px}}
+@media(max-height:760px),(orientation:landscape) and (min-width:640px){#panel .acts{grid-template-columns:1fr 1fr}#panel #bNaam,#panel #bCont{grid-column:1/-1}#pR div{padding:3px 0}}
+@media(max-height:620px) and (max-width:639px),(max-height:370px){#pR div:nth-last-child(3),#pR div:nth-last-child(4),#pR div:nth-last-child(7),#pR div:nth-last-child(5),#pR div:nth-last-child(6){display:none}}
+@media(max-height:700px){#pR div:nth-last-child(3),#pR div:nth-last-child(5){display:none}}
+@media(max-width:350px){#panel .acts .btn{font-size:17px;padding-inline:12px}}
+@media(max-height:620px) and (min-width:640px){#panel{justify-items:center}#panel>div{width:min(780px,100%);margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:26px}#pR{grid-column:2;grid-row:1/5;margin:0}#pT,#pS,#pB,#panel .acts{grid-column:1}#pT{grid-row:1}#pS{grid-row:2}#pB{grid-row:3}#panel .acts{grid-row:4;align-self:end}#pR div:first-child{border-top:0}#pR div{padding:3px 0}}
+#snd{position:fixed;left:50%;top:calc(var(--t) + 8px);transform:translateX(-50%);z-index:14;display:none;padding:9px 18px;min-height:44px;background:var(--sun);color:var(--ink);font-weight:800;border-radius:24px}#snd.on{display:block}
+#fade{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .35s;z-index:15}#fade.on{opacity:1}
+</style>
+<div class="sheet" id="panel"><div><h2 id="pT"></h2><p id="pS"></p><div id="pB"></div><dl id="pR"></dl><div class="acts"><button class="btn go" id="bNaam" type="button">Zet je naam erbij</button><button class="btn go" id="bCont" type="button"></button><button class="btn" id="bAgain" type="button">Nog een rit</button><button class="btn sub" id="bMenu" type="button">Naar het menu</button></div></div></div>
+<style>
+#top>div{display:grid;gap:10px 22px;grid-template-columns:minmax(0,1fr);padding-block:18px}#top h2{margin:0;font-size:34px}#topL{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+#topL li{display:grid;grid-template-columns:24px 30px minmax(0,auto) minmax(0,1fr) auto;gap:9px;align-items:center;min-height:36px;padding:2px 10px 2px 4px;border-top:1px solid #ffffff1c}#topL li:first-child{border-top:0}
+#topL .r{font-weight:800;font-style:italic;text-align:right;color:var(--sun)}#topL img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:linear-gradient(#ff9a5a,#ff4f6d)}#topL .n{font-weight:800;font-size:21px;line-height:1}#topL .w{font-size:16px;line-height:1.1;color:#cdbfe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#topL .p{font-weight:800;font-size:21px}
+#topL .huis .n,#topL .huis .p{font-weight:700;color:#e9dcf2}#topL .vlag{display:inline-block;width:14px;height:10px;margin-right:6px;background:repeating-conic-gradient(#fff 0 25%,#1a1230 0 50%) 0 0/5px 5px}
+#topL .ik{background:var(--sun);color:var(--ink);border-color:transparent;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}#topL .ik .r,#topL .ik .w,#topL .ik .n,#topL .ik .p{color:var(--ink)}
+#topL .in span{display:inline-block;width:.86em;text-align:center;margin-right:3px;box-shadow:0 2px 0 #1a123066}#topL .in .nu{box-shadow:0 3px 0 var(--ink);animation:nu .5s infinite alternate}@keyframes nu{from{opacity:.45}}
+#topF{display:none;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}.typ #topF{display:grid}#topF button{padding:0;aspect-ratio:1;border-radius:50%;background:linear-gradient(#ff9a5a,#ff4f6d);overflow:hidden;min-height:0}#topF img{width:100%;height:100%;display:block}#topF .sel{box-shadow:0 0 0 3px var(--sun)}#topF .dicht{background:#ffffff22}#topF .dicht img{filter:brightness(0) opacity(.45)}@media(max-width:560px){#topF{grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;gap:5px}#topF button{width:44px}}
+#topK{display:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.typ #topK{display:grid}#topK button{min-height:44px;background:#ffffff1a;font-weight:800;font-size:22px;line-height:1;border-radius:3px}#topK button:active{background:var(--teal);color:#05201f}#topK .ok{background:var(--coral);color:#fff;font-style:italic}
+#topN{margin:0;font-size:16px;line-height:1.3}#topN:empty{display:none}#topA{display:grid;gap:8px}#topA .btn{width:100%}#topU{width:100%;min-height:64px;font:inherit;font-size:16px;line-height:1.3;padding:8px;background:#fff;color:#1a1230;border:0;border-radius:3px;-webkit-user-select:text;user-select:text;resize:none}
+@media(max-height:560px) and (min-width:640px){#top>div{width:min(780px,100%);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);padding-block:12px}#top h2{grid-column:2;font-size:30px}#topL{grid-column:1;grid-row:1/6}#topL li{min-height:30px}#topL img{width:25px;height:25px}#topF,#topK,#topN,#topA{grid-column:2}#topA{align-self:end}}
+@media(max-height:760px){#topL li{min-height:31px}#topL img{width:26px;height:26px}#top>div{padding-block:14px}}
+@media(max-width:400px){#topL .w{font-size:15px}#topL li{gap:7px}}
+body:has(#top.on) #panel{visibility:hidden}
+</style>
+<div class="sheet" id="top"><div><h2 id="topH">Topscores</h2><ol id="topL"></ol><div id="topF"></div><div id="topK"></div><p id="topN"></p><div id="topA"><textarea id="topU" readonly hidden aria-label="Uitdaaglink"></textarea><button class="btn go" id="topG" type="button" hidden>Neem de uitdaging aan</button><button class="btn" id="topV" type="button" hidden>Zet in de lijst voor iedereen</button><button class="btn" id="topD" type="button">Daag iemand uit</button><button class="btn sub" id="topX" type="button">Terug</button></div></div></div>
+<div class="sheet" id="pause"><div><h2>Even aan de kant</h2><p>De motor tikt na, de zon wacht.</p><div class="acts"><button class="btn go" id="bResume" type="button">Verder rijden</button><button class="btn sub mute" type="button">Geluid: aan</button><button class="btn sub" id="bStop" type="button">Rit stoppen</button></div></div></div>
+<div id="fade"></div>
+<button id="snd" type="button">Tik voor geluid</button>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+<script>addEventListener('error',e=>{if(document.body.dataset.mode==='load'){document.getElementById('loadTxt').textContent='Laden mislukt. Vernieuw de pagina of probeer een andere browser.'}},true)</script>
+</body>
+</html>
