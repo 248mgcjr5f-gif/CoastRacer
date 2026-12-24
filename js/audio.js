@@ -1,9 +1,11 @@
 // Radio met eigen synthwave-nummers, motorgeluid en effecten
 const TRACKS = [['audio/laatste-zon.mp3', 'Laatste Zon'], ['audio/kustlijn.mp3', 'Kustlijn'], ['audio/magnolia.mp3', 'Magnolia Radio'], ['audio/nachtrit.mp3', 'Nachtrit']];
 const LOOPS = [[0, 950], [0, 2000], [0, 3600], [0, 5400], [1, 1600], [1, 2500], [1, 3500], [1, 4600], [1, 5800], [1, 6900]];
+const ROEP = ['three', 'two', 'one', 'go', 'checkpoint', 'finish', 'timeup', 'gameover', 'totalloss'];
 export class Audio {
   constructor() {
     this.c = null; this.buf = {}; this.eb = {}; this.muted = false; try { this.muted = localStorage.getItem('costa-stil') === '1'; } catch { } this.want = -1; this.cur = -1; this.stuck = 0; this.lt = -1; this.rpm = 950; this.load = 0; this.pop = 0;
+    for (const w of ROEP) { const p = this.eb['o' + w] = fetch(new URL(`../audio/omroep-${w}.mp3`, import.meta.url)).then(x => { if (!x.ok) throw new Error(x.status); return x.arrayBuffer(); }); p.catch(() => { }); }
     // elke aanraking of toets wekt het geluid weer, ook na een oproep of appwissel
     const wake = () => { const c = this.c, now = performance.now(); if (c && !this.paused) { if (c.state === 'closed' || (c.state === 'running' && this.stuck > 2)) this.rebuild(); else if (c.state !== 'running') { this.t0 ??= now; if (now - this.t0 > 1200) { this.t0 = null; this.rebuild(); } } else this.t0 = null; } this.unlock(); }; for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && this.c && !this.paused) this.c.resume?.().catch(() => { }); });
@@ -17,7 +19,7 @@ export class Audio {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A({ latencyHint: 'balanced' }); c.resume?.().catch(() => { }); { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); }
     const g = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; }; this.master = g(this.muted ? 0 : 1, c.destination); const cp = c.createDynamicsCompressor(); cp.threshold.value = -10; cp.ratio.value = 5; cp.connect(this.master);
-    this.mus = g(.58, cp); this.musF = c.createBiquadFilter(); this.musF.type = 'lowpass'; this.musF.frequency.value = 20000; this.musF.connect(this.mus); this.fx = g(.8, cp); this.eng = g(0, cp);
+    this.cp = cp; this.om = {}; this.omg = g(1, cp); for (const w of ROEP) this.om[w] = this.eb['o' + w]?.then(x => c.decodeAudioData(x.slice(0))).catch(() => { this.om[w] = null; }); this.mus = g(.58, this.omg); this.musF = c.createBiquadFilter(); this.musF.type = 'lowpass'; this.musF.frequency.value = 20000; this.musF.connect(this.mus); this.fx = g(.8, cp); this.eng = g(0, cp);
     const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.nb = nb;
     const ir = c.createBuffer(2, c.sampleRate * 1.1, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 2.6); } this.cv = c.createConvolver(); this.cv.buffer = ir; this.rev = g(0, this.cv); this.cv.connect(cp); this.eng.connect(this.rev); this.fx.connect(this.rev);
     // motor: opgewekte zescilinderlussen per toerental, met en zonder gas, in elkaar overvloeiend
@@ -45,12 +47,11 @@ export class Audio {
   }
   tone(f, d, v = .2, type = 'square', t = 0, f2 = 0) { if (!this.c) return; const c = this.c, n = c.currentTime + t, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, n); if (f2) o.frequency.exponentialRampToValueAtTime(f2, n + d); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .008); g.gain.exponentialRampToValueAtTime(.0008, n + d); o.connect(g); g.connect(this.fx); o.start(n); o.stop(n + d + .02); }
   burst(f, q, d, v, type = 'bandpass', f2 = 0, pan = 0) { if (!this.c) return; const c = this.c, n = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, n); if (f2) b.frequency.exponentialRampToValueAtTime(f2, n + d); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0008, n + d); s.connect(b); b.connect(g); let o = g; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); o = p; } o.connect(this.fx); s.start(n, Math.random()); s.stop(n + d + .02); }
-  // omroeper: voorlopig de stem van het toestel zelf
-  roep(tekst) {
-    const s = window.speechSynthesis; if (!s || this.muted || this.paused) return;
-    try { s.cancel(); const u = new SpeechSynthesisUtterance(tekst); u.lang = 'en-US'; const L = s.getVoices().filter(v => /^en/i.test(v.lang)); const v = L.find(v => /\b(Aaron|Alex|Fred|Daniel|Male)\b/i.test(v.name)) || L[0]; if (v) u.voice = v; u.rate = 1; u.pitch = .6; u.volume = 1; s.speak(u); } catch { }
+  // stadionomroeper: eigen opnames, de muziek zakt even weg terwijl hij roept
+  async roep(w) {
+    const c = this.c; if (!c || this.paused) return; const t0 = c.currentTime;
+    try { const b = await (this.om[w] ??= this.eb['o' + w].then(x => c.decodeAudioData(x.slice(0)))); if (this.c !== c || c.currentTime - t0 > .5) return; const s = c.createBufferSource(), g = c.createGain(), n = c.currentTime; s.buffer = b; g.gain.value = 1.25; s.connect(g); g.connect(this.cp); s.start(); const m = this.omg.gain, d = Math.max(.3, b.duration - .8); m.cancelScheduledValues(n); m.setTargetAtTime(.4, n, .03); m.setTargetAtTime(1, n + d, .25); this.geroepen = w; } catch { }
   }
-  stemKlaar() { const s = window.speechSynthesis; if (!s || this.stemOk) return; this.stemOk = 1; try { s.getVoices(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; s.speak(u); } catch { } } // moet vanuit een tik gebeuren, anders blijft het op iPhone stil
   munt() { this.tone(988, .09, .12, 'square'); this.tone(1319, .38, .12, 'square', .09); }
   gameover() { [[392, 0, .22], [330, .24, .22], [262, .48, .22], [196, .72, .8]].forEach(([f, t, d]) => { this.tone(f, d, .11, 'square', t); this.tone(f / 2, d, .10, 'sawtooth', t); }); }
   beep(k) { this.tone(k ? 1046 : 523, k ? .7 : .22, .16, 'square'); if (k) this.tone(1568, .7, .08, 'square'); }

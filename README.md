@@ -31,3 +31,7 @@ Het project-ID is geen wachtwoord en mag openbaar zijn. De regels bepalen wat er
 ## Met dank aan
 
 Mensmodellen: Microsoft Rocketbox Avatar Library, © 2020 Microsoft, MIT-licentie, aangepast (zie `people/LICENSE.txt`). 3D met [three.js](https://threejs.org), MIT-licentie, geladen via jsDelivr.
+
+## Omroeper
+
+De stem van de omroeper (`audio/omroep-*.mp3`) is gemaakt met het open spraakmodel Kokoro-82M (Apache 2.0) en daarna bewerkt.
