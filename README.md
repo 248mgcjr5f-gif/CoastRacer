@@ -10,7 +10,7 @@ Ga in deze repository naar **Settings > Pages**, kies bij *Source* voor **Deploy
 
 ## 2. Topscores voor iedereen
 
-GitHub Pages kan zelf niets bewaren. Zonder deze stap blijven scores op het toestel van de speler. Met een gratis Firebase-project komt elke speler in dezelfde lijst, zonder aanmelden.
+GitHub Pages kan zelf niets bewaren. De scores staan daarom in een gratis Firebase-database (project `coast-racer`, locatie België). Spelers hoeven zich niet aan te melden. Alles hieronder is al gedaan. Je hebt het alleen nodig als je een ander project wilt gebruiken.
 
 1. Maak op [console.firebase.google.com](https://console.firebase.google.com) een nieuw project. Analytics is niet nodig, en je hebt geen betaalkaart nodig.
 2. Open **Firestore Database** en klik op **Create database**. Kies een locatie in Europa en **production mode**.
