@@ -1,23 +1,23 @@
 // Coast Racer: spelverloop, besturing, camera en scherminfo
 import * as THREE from 'three';
-import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612241541';
-import { U, skyU, Post, ANI } from './fx.js?v=2612241541';
-import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612241541';
-import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612241541';
-import { World } from './world.js?v=2612241541';
-import { makeRoadster } from './car.js?v=2612241541';
-import { makeTraffic, trafficMats } from './traffic.js?v=2612241541';
-import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612241541';
-import { prop, loadFlora } from './props.js?v=2612241541';
-import { loadBuild } from './houses.js?v=2612241541';
-import { HOUSES } from './village.js?v=2612241541';
-import { Audio } from './audio.js?v=2612241541';
-import { Top } from './top.js?v=2612241541';
-import { Garage } from './garage.js?v=2612241541';
-import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612241541';
-import { WAGENS } from './wagens.js?v=2612241541';
-import { Slot } from './slot.js?v=2612241541';
-import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612241541';
+import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612241716';
+import { U, skyU, Post, ANI } from './fx.js?v=2612241716';
+import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612241716';
+import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612241716';
+import { World } from './world.js?v=2612241716';
+import { makeRoadster } from './car.js?v=2612241716';
+import { makeTraffic, trafficMats } from './traffic.js?v=2612241716';
+import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612241716';
+import { prop, loadFlora } from './props.js?v=2612241716';
+import { loadBuild } from './houses.js?v=2612241716';
+import { HOUSES } from './village.js?v=2612241716';
+import { Audio } from './audio.js?v=2612241716';
+import { Top } from './top.js?v=2612241716';
+import { Garage } from './garage.js?v=2612241716';
+import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612241716';
+import { WAGENS } from './wagens.js?v=2612241716';
+import { Slot } from './slot.js?v=2612241716';
+import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612241716';
 
 const $ = i => document.getElementById(i), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('costa-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('costa-' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -109,8 +109,9 @@ function setPass(id) { for (const r of RIDERS) riders[r.id].sit.group.visible = 
 const perk = p => S.pass && riders[S.pass].d.perk === p;
 
 /* ---------- berichten ---------- */
-let popN = 0, sayWho = ''; function pop(t, sub = '', c = '', klein) { if (klein && S.mode === 'race' && S.t < S.cardE - .4) return; const e = document.createElement('div'); e.className = 'pop ' + c; e.innerHTML = '<b></b><i></i>'; e.firstChild.textContent = t; e.lastChild.textContent = sub; const P = $('pops'); P.prepend(e); while (P.children.length > 3) P.lastChild.remove(); setTimeout(() => e.remove(), 1500); }
+let popN = 0, sayWho = ''; function pop(t, sub = '', c = '', klein) { if (klein && S.mode === 'race' && S.t < S.cardE - .4) return; const e = document.createElement('div'); e.className = 'pop ' + c; e.innerHTML = '<b></b><i></i>'; e.firstChild.textContent = t; e.lastChild.textContent = sub; const P = $('pops'); P.prepend(e); while (P.children.length > 2) P.lastChild.remove(); setTimeout(() => e.remove(), 1500); }
 function say(id, t, d = 3400) { $('sayImg').src = portraits[id]; { const q = wieIs(id); $('sayName').textContent = q ? `${q.naam}, ${q.rol}` : id === 'yvan' ? 'Yvan' : riders[id].d.name; } $('sayTxt').textContent = t; $('say').className = 'on'; sayWho = id; S.sayE = S.t + d / 1000; clearTimeout(say.t); clearTimeout(say.u); say.u = setTimeout(() => sayWho = '', Math.min(d, 500 + t.length * 45)); say.t = setTimeout(() => $('say').className = '', d); }
+$('card').addEventListener('animationend', e => { if (e.target.id === 'card') e.target.className = ''; });
 function card(a, b, c = '') { const e = $('card'); e.className = ''; void e.offsetWidth; $('cardA').textContent = a; $('cardB').textContent = b; $('cardC').replaceChildren(...c.split('|').map(t => { const q = document.createElement('span'); q.textContent = t; return q; })); e.className = 'on'; S.cardE = S.t + 3.2; }
 function stageCard(extra = '') { const b = BIOMES[track.stages[track.stages.length - 1].biome]; card(b.name, b.sub, extra); }
 const KMU = 2.85; // teller: 58 m/s in de wereld toont als 165 km/u

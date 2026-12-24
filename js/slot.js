@@ -1,7 +1,7 @@
 // Slotscènes: elke route eindigt anders. Vier eindes, afhankelijk van waar je vandaan komt en waar je aankomt
 import * as THREE from 'three';
-import { V, col, clamp, lerp, sstep, canvasTex, TAU, box } from './util.js?v=2612241541';
-import { std } from './fx.js?v=2612241541';
+import { V, col, clamp, lerp, sstep, canvasTex, TAU, box } from './util.js?v=2612241716';
+import { std } from './fx.js?v=2612241716';
 
 export const EINDES = {
   'bloesem-neon': { nr: 1, naam: 'Nul zwaartekracht', wie: 'noa' }, 'herfst-neon': { nr: 2, naam: 'De toegift', wie: 'rico' },

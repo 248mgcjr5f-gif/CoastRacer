@@ -142,8 +142,8 @@ body:not([data-mode=load]) #load{opacity:0;pointer-events:none}
   <div class="top"><div><small id="scT">Score</small><div id="score">0</div><small id="km" style="margin-top:4px"></small></div><div class="clock"><small id="tijdT">Tijd</small><b id="time">92</b></div><div class="right"><div id="stName"></div><div id="route"></div></div></div>
   <div class="tools"><button id="bPause" type="button" aria-label="Pauze"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="bCam" type="button" aria-label="Andere camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button id="bRoof" type="button" aria-label="Dak open of dicht"><svg viewBox="0 0 24 24"><path d="M2 17h20M4 17c0-1.500.5-3 2-3h1l3-6h5c2 0 4 3 5 6v3"/><path d="M10 14h9"/></svg></button><button id="bRadio" type="button" aria-label="Volgend nummer"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button></div>
   <div id="pass"><img id="passImg" alt=""><div><div id="passName"></div><div id="passPerk"></div></div></div>
-  <div id="lift"><span id="liftTxt"></span><span id="liftD"></span></div>
-  <div id="borden"></div><div id="pops"></div><div id="card"><div id="cardA"></div><div id="cardB"></div><div id="cardC"></div></div><div id="count"></div><div id="lichten" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="berichten"><div id="lift"><span id="liftTxt"></span><span id="liftD"></span></div><div id="card"><div id="cardA"></div><div id="cardB"></div><div id="cardC"></div></div><div id="pops"></div></div>
+  <div id="borden"></div><div id="count"></div><div id="lichten" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="skip">Tik om over te slaan</div>
   <div id="hint">Sleep met je duim om te sturen</div>
   <div id="radio"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><div><small>80s FM</small><div id="radioT"></div></div></div>
@@ -182,6 +182,18 @@ body:not([data-mode=load]) #load{opacity:0;pointer-events:none}
 @media(max-height:760px){#topL li{min-height:31px}#topL img{width:26px;height:26px}#top>div{padding-block:14px}}
 @media(max-width:400px){#topL .w{font-size:15px}#topL li{gap:7px}}
 body:has(#top.on) #panel{visibility:hidden}
+/* berichten tijdens het rijden: alles in de lucht, de weg blijft vrij */
+#hud #berichten{position:absolute;left:0;right:0;top:calc(var(--t) + 84px);display:grid;justify-items:center;gap:5px}
+#hud #berichten>*{position:static;transform:none}
+#hud #lift{font-size:17px;padding:4px 15px 5px;gap:8px}#hud #lift.hot{animation:pulse3 .35s infinite alternate}@keyframes pulse3{to{transform:scale(1.05)}}
+#hud #pops{gap:0}#hud .pop b{font-size:24px}#hud .pop i{font-size:20px;margin-left:8px}
+#hud #card{display:none}#hud #card.on{display:block}#hud #cardA{font-size:clamp(36px,7vmin,64px)}#hud #cardB{font-size:17px;margin-top:4px}#hud #cardC{font-size:21px}
+#hud #say{left:var(--l);right:auto;top:calc(var(--t) + 74px);bottom:auto;transform:translateX(-14px);max-width:290px;gap:8px;padding:5px 14px 6px 5px;border-radius:24px 24px 24px 5px;background:rgba(26,18,48,.74);color:#fff}
+#hud #say.on{transform:none}#hud #say img{width:38px;height:38px}#hud #sayName{color:var(--sun);font-size:15px}#hud #sayTxt{font-size:16px;line-height:1.12}
+#hud:has(#say.on) #pass{visibility:hidden}
+@media(orientation:portrait){#hud #berichten{top:calc(var(--t) + 158px)}#hud #say{max-width:calc(100vw - var(--l) - var(--r) - 58px)}}
+@media(max-height:480px){#hud #berichten{top:calc(var(--t) + 77px)}#hud #say{max-width:250px}#hud #cardA{font-size:34px}}
+.cine #hud #say{left:50%;right:auto;top:auto;transform:translateX(-50%);max-width:min(430px,calc(100vw - 32px))}.cine #hud #say img{width:46px;height:46px}.cine #hud #sayTxt{font-size:18px}
 </style>
 <div class="sheet" id="top"><div><h2 id="topH">Topscores</h2><ol id="topL"></ol><div id="topF"></div><div id="topK"></div><p id="topN"></p><div id="topA"><textarea id="topU" readonly hidden aria-label="Uitdaaglink"></textarea><button class="btn go" id="topG" type="button" hidden>Neem de uitdaging aan</button><button class="btn" id="topV" type="button" hidden>Zet in de lijst voor iedereen</button><button class="btn" id="topD" type="button">Daag iemand uit</button><button class="btn sub" id="topX" type="button">Terug</button></div></div></div>
 <div class="sheet" id="pause"><div><h2>Even aan de kant</h2><p>De motor tikt na, de zon wacht.</p><div class="acts"><button class="btn go" id="bResume" type="button">Verder rijden</button><button class="btn sub mute" type="button">Geluid: aan</button><button class="btn sub" id="bStop" type="button">Rit stoppen</button></div></div></div>
@@ -189,7 +201,7 @@ body:has(#top.on) #panel{visibility:hidden}
 <button id="snd" type="button">Tik voor geluid</button>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/main.js?v=2612241541"></script>
+<script type="module" src="js/main.js?v=2612241716"></script>
 <script>addEventListener('error',e=>{if(document.body.dataset.mode==='load'){document.getElementById('loadTxt').textContent='Laden mislukt. Vernieuw de pagina of probeer een andere browser.'}},true)</script>
 </body>
 </html>
