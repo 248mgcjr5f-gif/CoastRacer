@@ -1,8 +1,8 @@
 // Garage: de roadster en de wagens van de rivalen in een neutrale studio, rondom te bekijken
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { V, col, lerp, damp, clamp, canvasTex } from './util.js';
-import { U, patch } from './fx.js';
+import { V, col, lerp, damp, clamp, canvasTex } from './util.js?v=2612241528';
+import { U, patch } from './fx.js?v=2612241528';
 
 const NA = { voor: [[-1.75, 1.42, -4.7], [.05, .62, 0]], schuin: [[3.7, 1.75, 4.9], [0, .62, .1]] }; // bij een rivaal: het figuur zelf in beeld
 const VIEWS = { schuin: [[3.5, 1.72, 4.5], [0, .58, .05]], voor: [[-1.5, 1.05, -5.4], [0, .55, 0]], zij: [[5.9, 1.05, .1], [0, .6, .05]], wiel: [[2.35, .62, 2.35], [.78, .36, 1.2]], cockpit: [[.42, 1.62, 1.72], [-.12, .76, -.25]] };
