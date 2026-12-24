@@ -34,7 +34,7 @@ Mensmodellen: Microsoft Rocketbox Avatar Library, © 2020 Microsoft, MIT-licenti
 
 ## Omroeper
 
-De stem van de omroeper (`audio/omroep-*.mp3`) is gemaakt met het open spraakmodel Kokoro-82M (Apache 2.0) en daarna bewerkt.
+De omroeper (`audio/omroep-*.mp3`) en de gillen (`audio/gil-*.mp3`) zijn gemaakt met het open spraakmodel Kokoro-82M (Apache 2.0) en daarna bewerkt.
 
 ## Bijwerken
 

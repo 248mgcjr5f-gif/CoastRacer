@@ -1,23 +1,23 @@
 // Coast Racer: spelverloop, besturing, camera en scherminfo
 import * as THREE from 'three';
-import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612241528';
-import { U, skyU, Post, ANI } from './fx.js?v=2612241528';
-import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612241528';
-import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612241528';
-import { World } from './world.js?v=2612241528';
-import { makeRoadster } from './car.js?v=2612241528';
-import { makeTraffic, trafficMats } from './traffic.js?v=2612241528';
-import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612241528';
-import { prop, loadFlora } from './props.js?v=2612241528';
-import { loadBuild } from './houses.js?v=2612241528';
-import { HOUSES } from './village.js?v=2612241528';
-import { Audio } from './audio.js?v=2612241528';
-import { Top } from './top.js?v=2612241528';
-import { Garage } from './garage.js?v=2612241528';
-import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612241528';
-import { WAGENS } from './wagens.js?v=2612241528';
-import { Slot } from './slot.js?v=2612241528';
-import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612241528';
+import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612241537';
+import { U, skyU, Post, ANI } from './fx.js?v=2612241537';
+import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612241537';
+import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612241537';
+import { World } from './world.js?v=2612241537';
+import { makeRoadster } from './car.js?v=2612241537';
+import { makeTraffic, trafficMats } from './traffic.js?v=2612241537';
+import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612241537';
+import { prop, loadFlora } from './props.js?v=2612241537';
+import { loadBuild } from './houses.js?v=2612241537';
+import { HOUSES } from './village.js?v=2612241537';
+import { Audio } from './audio.js?v=2612241537';
+import { Top } from './top.js?v=2612241537';
+import { Garage } from './garage.js?v=2612241537';
+import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612241537';
+import { WAGENS } from './wagens.js?v=2612241537';
+import { Slot } from './slot.js?v=2612241537';
+import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612241537';
 
 const $ = i => document.getElementById(i), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('costa-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('costa-' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -146,7 +146,7 @@ const bits = []; { const m = new THREE.MeshStandardMaterial({ color: 0x5e6267, m
 function shatter(f, power) { for (const b of bits) { local(f + Math.random() * .3, (Math.random() - .5) * 1.7, .35 + Math.random() * .5); b.o.position.copy(cp); b.o.visible = true; b.l = 3.2; const a = S.psi + (Math.random() - .5) * 2.4, u = 3 + Math.random() * power * .55; b.v.set(Math.sin(a) * u + Math.sin(S.psi) * S.v * .35, 2 + Math.random() * 5.5, -Math.cos(a) * u - Math.cos(S.psi) * S.v * .35); b.w.set(Math.random() * 18 - 9, Math.random() * 18 - 9, Math.random() * 18 - 9); } }
 function bitsStep(dt) { for (const b of bits) { if (b.l <= 0) continue; b.l -= dt; if (b.l <= 0) { b.o.visible = false; continue; } b.v.y -= 16 * dt; b.o.position.addScaledVector(b.v, dt); b.o.rotation.x += b.w.x * dt; b.o.rotation.y += b.w.y * dt; b.o.rotation.z += b.w.z * dt; const y = track.hy(clamp(-b.o.position.z, 0, track.end - 2)) + .03; if (b.o.position.y < y) { b.o.position.y = y; b.v.y *= -.35; b.v.x *= .6; b.v.z *= .6; b.w.multiplyScalar(.5); } } }
 function bigCrash(rel, t) {
-  const dir = Math.sign(S.x - t.x) || (Math.random() < .5 ? -1 : 1), hard = clamp((rel - 14) / 28); S.cr = { t: 0, d: lerp(1.4, 2.1, hard), dir, n: hard > .45 ? 2 : 1, v0: S.v * lerp(.62, .5, hard), lat: dir * lerp(3, 7, hard), hard }; S.v = S.cr.v0; S.vy = 2.6 + hard * 2.6; S.y += .06; S.air = 0; S.drift = 0; S.combo = 0; S.shake = 1.15; S.stop = .11; S.flash = .35; audio.crash(.6 + .4 * hard); audio.horn(); shatter(2.0, rel);
+  const dir = Math.sign(S.x - t.x) || (Math.random() < .5 ? -1 : 1), hard = clamp((rel - 14) / 28); S.cr = { t: 0, d: lerp(1.4, 2.1, hard), dir, n: hard > .45 ? 2 : 1, v0: S.v * lerp(.62, .5, hard), lat: dir * lerp(3, 7, hard), hard }; S.v = S.cr.v0; S.vy = 2.6 + hard * 2.6; S.y += .06; S.air = 0; S.drift = 0; S.combo = 0; S.shake = 1.15; S.stop = .11; S.flash = .35; audio.crash(.6 + .4 * hard); audio.horn(); audio.gil(S.pass, 1); shatter(2.0, rel);
   for (let i = 0; i < 46; i++) { local(2.1, (Math.random() - .5) * 1.7, .3 + Math.random() * .6); spark.emit(cp.x, cp.y, cp.z, (Math.random() - .5) * 16, Math.random() * 8, -S.v * .5 - Math.random() * 16, .3 + Math.random() * .8, .16, 0, cSpark, 1, 15); } for (let i = 0; i < 14; i++) puffAt(1.6, (Math.random() - .5) * 1.8, 1, cSmoke, .5);
   t.cr = { t: 0, w: -dir * (2.2 + hard * 4), vx: -dir * (2.5 + hard * 5), vy: 2.2 + hard * 2.4, y: 0, yaw: 0, roll: 0 }; t.v = Math.max(t.v, S.v) + 2.6 + rel * .14;
   boete(hard > .45 ? 3 : 2, 'Zware klap'); S.smk = 5; S.klapT = S.runT; S.klapN++; say(S.pass || 'yvan', klapZin(S.pass, dir < 0 && t.x - S.x > .5));
@@ -169,7 +169,7 @@ function fixedCrash(q, off, w) { // boom, paal, muur of rots: die wijkt niet
   const v = S.v, hard = clamp((v - 9) / 40), soft = v < 9, glance = Math.abs(off) > .60 && v > 13, g = track.gap(S.s), c0 = track.cx0(S.s), kc = 1 / Math.cos(track.theta(S.s)), dd = (S.x - c0) / kc, sd = g > .01 ? track.stage(S.s).side || Math.sign(dd) || 1 : 0;
   S.drift = 0; S.boosting = false; S.combo = 0; S.air = 0; const fx = Math.sin(S.psi), fz = -Math.cos(S.psi); if (q.ms && !['rock', 'bale'].includes(q.name)) { if (S.swq) world.sway(S.swq, 0, 1, 0); S.swq = q; S.swt = 0; S.swx = fx; S.swz = fz; leaves(q, soft ? 8 : 34, 6); }
   if (soft) { S.cr = { t: 0, tree: 1, d: 1.5, A: .25, bump: .8, hard: 0 }; S.v = 0; S.shake = .3; audio.thud(.6); return; }
-  audio.crash(.75 + .45 * hard); S.stop = .13; S.flash = .30; S.shake = 1.1 + hard * .5; shatter(2.0, 10 + v * .5); S.smk = 6; for (let i = 0; i < 40; i++) { local(2.1, (Math.random() - .5) * 1.5, .3 + Math.random() * .7); spark.emit(cp.x, cp.y, cp.z, (Math.random() - .5) * 14 - fx * 4, Math.random() * 8, (Math.random() - .5) * 14 - fz * 4, .3 + Math.random() * .7, .15, 0, cSpark, 1, 15); } for (let i = 0; i < 12; i++) puffAt(1.9, (Math.random() - .5) * 1.8, 1, cSmoke, .55);
+  audio.crash(.75 + .45 * hard); audio.gil(S.pass, 1); S.stop = .13; S.flash = .30; S.shake = 1.1 + hard * .5; shatter(2.0, 10 + v * .5); S.smk = 6; for (let i = 0; i < 40; i++) { local(2.1, (Math.random() - .5) * 1.5, .3 + Math.random() * .7); spark.emit(cp.x, cp.y, cp.z, (Math.random() - .5) * 14 - fx * 4, Math.random() * 8, (Math.random() - .5) * 14 - fz * 4, .3 + Math.random() * .7, .15, 0, cSpark, 1, 15); } for (let i = 0; i < 12; i++) puffAt(1.9, (Math.random() - .5) * 1.8, 1, cSmoke, .55);
   if (glance) { S.cr = { t: 0, d: lerp(1.3, 1.9, hard), dir: w, n: 1, v0: v * .42, lat: -Math.sign(dd - sd * g) * lerp(5, 9, hard), hard, L: Math.abs(dd - sd * g) }; S.vy = 1.6 + hard * 2; S.y += .05; } else S.cr = { t: 0, tree: 1, d: 2.5, A: 1.05, bump: 2 + hard * 2.4, hard, yw: -off * .5 };
   boete(glance ? 2 : hard > .5 ? 4 : 3, 'Frontaal'); S.klapT = S.runT; S.klapN++; say(S.pass || 'yvan', vastZin(S.pass, q.name, (S.lat ?? 0) > 0 ? 'links' : 'rechts'));
 }
@@ -198,7 +198,7 @@ function bumpStep() {
   if (B.pen > .06 && B.pen < 1.6) { S.s -= (B.pen - .06) * Math.cos(yaw); S.x -= (B.pen - .06) * fx; } fixedCrash(q, B.off, w);
 }
 // rakelings: beloning voor lucht die er nog net tussen zat
-function langs(gap, p, r) { const h = gap < .3; p *= (h ? 2 : 1) * (perk('foto') ? 3 : 1); audio.whoosh(Math.sign(r) || 1, .5); bonus(p); S.turbo = Math.min(1, S.turbo + (h ? .10 : .06)); pop(h ? 'Haarscherp' : 'Rakelings', '+' + fmt(p), '', 1); }
+function langs(gap, p, r) { const h = gap < .3; p *= (h ? 2 : 1) * (perk('foto') ? 3 : 1); audio.whoosh(Math.sign(r) || 1, .5); if (S.pass) audio.gil(S.pass); bonus(p); S.turbo = Math.min(1, S.turbo + (h ? .10 : .06)); pop(h ? 'Haarscherp' : 'Rakelings', '+' + fmt(p), '', 1); }
 function crashDrive(dt, th, ku, kc) { // geen controle: tollen, stuiteren, uitglijden, dan weer op gang komen
   const c = S.cr; c.t += dt; const q = clamp(c.t / c.d), e = 1 - Math.pow(1 - q, 2.2); S.v = Math.max(1.5, c.v0 * Math.pow(1 - q, 1.35)); S.rel = lerp(S.rel, 0, 1 - Math.exp(-4 * dt)); S.psi = th + S.rel; S.spinA = c.dir * TAU * c.n * e; S.slip = 0; S.wob = Math.sin(c.t * 19) * .13 * (1 - q) * (.5 + c.hard); S.s += S.v * Math.cos(S.psi) * dt; S.x += (S.v * Math.sin(S.psi) + c.lat * (1 - q) ** 2) * dt; S.shake = Math.max(S.shake, .16 * (1 - q));
   const g = track.gap(S.s), c0 = track.cx0(S.s), st = track.stage(S.s), dd = (S.x - c0) / kc, sd = g > 0 ? st.side || Math.sign(dd) || 1 : 0, l = dd - sd * g, L = Math.max(HW + (S.s > st.sR - 6 && S.s < st.s1 ? .1 : .2), (c.L || 0) + .4 - c.t * 3); if (g < HW ? Math.abs(dd) > g + L : Math.abs(l) > L) { const w = Math.sign(g < HW ? dd : l); S.x = c0 + (g < HW ? w * (g + L) : sd * g + w * L) * kc; if (c.lat * w > 1) { audio.scrape(); S.shake = .6; for (let i = 0; i < 9; i++) sparkAt(w); } c.lat *= -.4; }
@@ -224,7 +224,7 @@ const cq = new THREE.Quaternion();
 function vlieg(w, th, m) {
   const dood = !S.endless && m >= ZWAAR; // veel te hard: de rit is voorbij
   const hard = clamp((S.v - 36) / 22); S.cr = { t: 0, vlieg: 1, dood, d: dood ? 2.6 : 2.7, w, v0: S.v * .86, lat: w * lerp(5, 8, hard), hard, b: 0 };
-  S.vy = 8 + 2.5 * hard; S.y += .1; S.air = 0; S.drift = 0; S.combo = 0; S.shake = 1.2; S.stop = .16; S.flash = .4; audio.crash(.9); audio.horn(); shatter(1.6, 20); document.body.classList.add('vlieg'); werp(w, th); pop(dood ? 'Total loss!' : 'Uit de bocht!', '', 'bad');
+  S.vy = 8 + 2.5 * hard; S.y += .1; S.air = 0; S.drift = 0; S.combo = 0; S.shake = 1.2; S.stop = .16; S.flash = .4; audio.crash(.9); audio.horn(); audio.gilT = 0; audio.gil(S.pass, 1); shatter(1.6, 20); document.body.classList.add('vlieg'); werp(w, th); pop(dood ? 'Total loss!' : 'Uit de bocht!', '', 'bad');
 }
 function vliegDrive(dt, th, kc) {
   const c = S.cr; c.t += dt; const lucht = c.b < 3;
