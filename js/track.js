@@ -12,7 +12,7 @@ export const halte = st => { const L = BIOMES[st.biome].haltes; return L[st.hk %
 // zijwaartse druk in een bocht: in scherpe bochten loopt hij harder op, zodat je gas moet lossen of driften
 export const DRUK = k => .33 + 9 * Math.max(0, Math.abs(k) - .008);
 // elk landschap heeft zijn eigen, vaste weg: les = aandeel scherpe bochten. Links is rustig, rechts is lastig
-const WEG = { riviera: [172, .10], provence: [22, 0], woestijn: [318, .30], vlaanderen: [99, 0], alpen: [394, .55], herfst: [194, .10], bloesem: [358, .42], neon: [84, .12], boulevard: [105, .42] };
+const WEG = { riviera: [172, .24], provence: [22, .22], woestijn: [318, .40], vlaanderen: [99, .22], alpen: [394, .62], herfst: [194, .30], bloesem: [358, .48], neon: [84, .30], boulevard: [105, .48] };
 export const wegen = WEG;
 
 export class Track {
