@@ -112,7 +112,8 @@ export class Rivalen {
   zet(nr, s) { this.nr = nr; const i = (nr + this.off) % 5; if (RIVALEN[i].vanachter) { this.wacht = s + (nr ? 190 : 0); return; } this.r = this.maak(i, s, -2.2, 0, 'rol'); }
   rij(r, T, dt, cur, race) {
     const { S, pop, say, audio } = this.g, d = r.d, st = T.stage(r.s), gap = r.s - S.s, stil = S.mode === 'pickup', mak = 1 - .009 * (S.krap || 0), pas = VT * d.pas * mak; let vt = pas, a = 13; r.t += dt; if (r.fase === 'finale') return this.slotrij(r, T, dt);
-    if (S.mode === 'intro') { this.plaats(r, dt); if (r === this.r && S.cd < 5.4 && !r.sprak) { r.sprak = 1; audio.claxon(d.id); say(d.id, d.hallo, 3600); } return; }
+    if (S.mode === 'intro') { this.plaats(r, dt); return; }
+    if (r === this.r && !r.sprak && S.mode === 'race' && S.runT > 4.5 && gap > -20 && S.t > (S.sayE ?? 0)) { r.sprak = 1; audio.claxon(d.id); say(d.id, d.hallo, 3600); } // pas na de start, niet door de aftelling heen
     if (r.w8 > 0) { r.w8 -= dt; this.plaats(r, dt); return; }
     if (r.fase === 'weg') { vt = VT * 1.5; a = 25; if (gap > 340 || r.s > T.end - 40) return this.weg(r); }
     else if (r.fase === 'start') { vt = Math.max(50, S.v + 8); a = 27; if (gap > 46 || r.t > 9 && gap > 20) r.fase = 'jaag'; }
@@ -124,7 +125,7 @@ export class Rivalen {
       if (race && !S.cr && gap < 40) { r.td += dt; if (d.sprint && !r.spD && gap < 13) { r.spD = 1; r.spr = 1.5; if (S.t > (S.sayE ?? 0)) say(d.id, d.sprint, 1800); } if (r.td > d.geduld) { r.fout = 1.7; r.td = -5; } }
       if (race && !S.cr && gap > .5 && gap < 7 && Math.abs((S.lat ?? 0) - r.lat) > 1.5 && (r.zij = (r.zij || 0) + dt) < 1.7) { vt = S.v - 2.4; a = 34; r.td = 0; }
       else if (r.spr > 0) { r.spr -= dt; vt = S.v + 20; a = 30; } else if (r.fout > 0) { r.fout -= dt; vt = Math.min(vt, S.v * .78); }
-      if (race && gap < 105 && !r.sprak && S.t > (S.sayE ?? 0) + .2 && S.t > (S.cardE ?? 0) - .6) { r.sprak = 1; audio.claxon(d.id); say(d.id, d.hallo, 3400); }
+      if (race && S.runT > 4.5 && gap < 105 && !r.sprak && S.t > (S.sayE ?? 0) + .2 && S.t > (S.cardE ?? 0) - .6) { r.sprak = 1; audio.claxon(d.id); say(d.id, d.hallo, 3400); }
       if (!st.last && r.s > st.sF - 70 && gap > 0) { r.fase = 'vlucht'; if (race && gap < 170 && !r.af && !S.cr && S.t > (S.sayE ?? 0)) say(d.id, d.weg, 3000); }
       if (gap < -3) this.voorbij(r);
     } else { // achter jou: nog even blijven hangen, want wie nu botst, ziet hem terugkomen

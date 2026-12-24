@@ -45,6 +45,14 @@ export class Audio {
   }
   tone(f, d, v = .2, type = 'square', t = 0, f2 = 0) { if (!this.c) return; const c = this.c, n = c.currentTime + t, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, n); if (f2) o.frequency.exponentialRampToValueAtTime(f2, n + d); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .008); g.gain.exponentialRampToValueAtTime(.0008, n + d); o.connect(g); g.connect(this.fx); o.start(n); o.stop(n + d + .02); }
   burst(f, q, d, v, type = 'bandpass', f2 = 0, pan = 0) { if (!this.c) return; const c = this.c, n = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, n); if (f2) b.frequency.exponentialRampToValueAtTime(f2, n + d); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0008, n + d); s.connect(b); b.connect(g); let o = g; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); o = p; } o.connect(this.fx); s.start(n, Math.random()); s.stop(n + d + .02); }
+  // omroeper: voorlopig de stem van het toestel zelf
+  roep(tekst) {
+    const s = window.speechSynthesis; if (!s || this.muted || this.paused) return;
+    try { s.cancel(); const u = new SpeechSynthesisUtterance(tekst); u.lang = 'en-US'; const L = s.getVoices().filter(v => /^en/i.test(v.lang)); const v = L.find(v => /\b(Aaron|Alex|Fred|Daniel|Male)\b/i.test(v.name)) || L[0]; if (v) u.voice = v; u.rate = 1; u.pitch = .6; u.volume = 1; s.speak(u); } catch { }
+  }
+  stemKlaar() { const s = window.speechSynthesis; if (!s || this.stemOk) return; this.stemOk = 1; try { s.getVoices(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; s.speak(u); } catch { } } // moet vanuit een tik gebeuren, anders blijft het op iPhone stil
+  munt() { this.tone(988, .09, .12, 'square'); this.tone(1319, .38, .12, 'square', .09); }
+  gameover() { [[392, 0, .22], [330, .24, .22], [262, .48, .22], [196, .72, .8]].forEach(([f, t, d]) => { this.tone(f, d, .11, 'square', t); this.tone(f / 2, d, .10, 'sawtooth', t); }); }
   beep(k) { this.tone(k ? 1046 : 523, k ? .7 : .22, .16, 'square'); if (k) this.tone(1568, .7, .08, 'square'); }
   tik(t) { const h = t < 5; this.tone(h ? 740 + (5 - t) * 70 : 523, h ? .09 : .16, h ? .20 : .15, 'square'); }
   leeg() { this.tone(330, .9, .22, 'sawtooth', 0, 82); this.tone(196, 1.1, .16, 'square', .05, 55); }
