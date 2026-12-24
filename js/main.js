@@ -1,23 +1,23 @@
 // Coast Racer: spelverloop, besturing, camera en scherminfo
 import * as THREE from 'three';
-import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612241537';
-import { U, skyU, Post, ANI } from './fx.js?v=2612241537';
-import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612241537';
-import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612241537';
-import { World } from './world.js?v=2612241537';
-import { makeRoadster } from './car.js?v=2612241537';
-import { makeTraffic, trafficMats } from './traffic.js?v=2612241537';
-import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612241537';
-import { prop, loadFlora } from './props.js?v=2612241537';
-import { loadBuild } from './houses.js?v=2612241537';
-import { HOUSES } from './village.js?v=2612241537';
-import { Audio } from './audio.js?v=2612241537';
-import { Top } from './top.js?v=2612241537';
-import { Garage } from './garage.js?v=2612241537';
-import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612241537';
-import { WAGENS } from './wagens.js?v=2612241537';
-import { Slot } from './slot.js?v=2612241537';
-import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612241537';
+import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612241541';
+import { U, skyU, Post, ANI } from './fx.js?v=2612241541';
+import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612241541';
+import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612241541';
+import { World } from './world.js?v=2612241541';
+import { makeRoadster } from './car.js?v=2612241541';
+import { makeTraffic, trafficMats } from './traffic.js?v=2612241541';
+import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612241541';
+import { prop, loadFlora } from './props.js?v=2612241541';
+import { loadBuild } from './houses.js?v=2612241541';
+import { HOUSES } from './village.js?v=2612241541';
+import { Audio } from './audio.js?v=2612241541';
+import { Top } from './top.js?v=2612241541';
+import { Garage } from './garage.js?v=2612241541';
+import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612241541';
+import { WAGENS } from './wagens.js?v=2612241541';
+import { Slot } from './slot.js?v=2612241541';
+import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612241541';
 
 const $ = i => document.getElementById(i), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('costa-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('costa-' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -510,7 +510,7 @@ function tune(raw) {
 }
 function loop(t) {
   requestAnimationFrame(loop); if (window.TEST) return; const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : .016, raw = lastT ? t - lastT : 16; lastT = t; frame++; if (S.mode === 'pause') return; if (S.mode === 'garage') { S.t += dt; garage.step(dt, W_, H_, S.t); renderGarage(); audio.engine(0, 0, 0, 0, 0, 0, 0, dt); tune(raw); return; }
-  step(dt); render(dt); if (S.mode !== 'menu' && frame % 3 === 0) hud(); audio.engine(S.mode === 'menu' ? 0 : 1, S.rpm, S.cr ? 0 : inp.gas, clamp(S.v / 65), S.drift || S.cr && S.v > 4 ? 1 : S.piep ? .75 : S.off && S.v > 10 ? .35 : 0, S.tun, S.boosting, dt);
+  step(dt); render(dt); if (S.mode !== 'menu' && frame % 3 === 0) hud(); audio.slip = S.cr ? .45 : Math.abs(S.slip); audio.engine(S.mode === 'menu' ? 0 : 1, S.rpm, S.cr ? 0 : inp.gas, clamp(S.v / 65), S.drift || S.cr && S.v > 4 ? 1 : S.piep ? .75 : S.off && S.v > 10 ? .35 : 0, S.tun, S.boosting, dt);
   tune(raw);
 }
 window.GAME = { get pk() { return pk; }, scene, get car() { return car; }, openGarage, closeGarage, toggleRoof, renderGarage, get garage() { return garage; }, S, inp, step, render, hud, start, cam, get track() { return track; }, get world() { return world; }, ren, post, results, traffic, resize, klok, adv(n, dt = 1 / 60) { for (let i = 0; i < n; i++) step(dt); }, upd() { for (let i = 0; i < 20; i++) world.update(S.s, cam.position, 1); }, setPass, riders, audio, top, rivalen, portraits, slot };
