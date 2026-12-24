@@ -5,6 +5,7 @@
 <title>Coast Racer</title>
 <meta name="claude:search" content="Coast Racer is een 3D-arcaderacegame in de geest van de klassieke strandracers uit de jaren 80. Yvan rijdt met een open roadster door negen landschappen, kiest bij elke splitsing een route, pikt lifters op, haalt vijf rivalen met eigen racewagens in en racet tegen de klok. Zonnige kusten, tunnels, neonstad bij nacht en eigen synthwave-muziek. Met topscores op drie letters, zoals in de speelhal. Speelbaar met touch, toetsenbord en gamepad.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d1452">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,700;1,800&family=Mr+Dafoe&display=swap">
 <style>
@@ -26,15 +27,30 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <canvas id="c" aria-label="Spelbeeld"></canvas>
 
 <style>
-#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;justify-items:center;padding:24px;background:linear-gradient(#2a1a5e,#b8407c 48%,#ff9a5a 70%,#2b1646 70.2%);transition:opacity .7s;z-index:20;text-align:center}
+#load{position:fixed;inset:0;--hz:60%;background:linear-gradient(#1d1452 0,#6a2a7c calc(var(--hz)*.45),#d4497a calc(var(--hz)*.76),#ff9a5a calc(var(--hz)*.93),#ffd27a var(--hz));transition:opacity .7s;z-index:20;text-align:center;overflow:hidden}
+#load .logo{position:absolute;left:0;right:0;top:calc(var(--t) + 11%)}
+#load .zon{position:absolute;left:50%;top:var(--hz);width:min(62vw,40vh);aspect-ratio:1;transform:translate(-50%,-72%);border-radius:50%;background:linear-gradient(#fff3b0,#ffd23f 35%,#ff6a6f 72%,#e0407e);box-shadow:0 0 80px 12px rgba(255,150,90,.55);-webkit-mask:linear-gradient(#000 0 46%,transparent 46% 48%,#000 48% 55%,transparent 55% 58%,#000 58% 63%,transparent 63% 68%,#000 68%);mask:linear-gradient(#000 0 46%,transparent 46% 48%,#000 48% 55%,transparent 55% 58%,#000 58% 63%,transparent 63% 68%,#000 68%)}
+#load svg{position:absolute;left:0;width:100%;display:block;pointer-events:none}
+#load .bergen{bottom:calc(100% - var(--hz) - 1px);height:11%}
+#load .grond{position:absolute;left:0;right:0;top:var(--hz);bottom:0;overflow:hidden;background:linear-gradient(#ff8a6a,#8a2f72 16%,#3d1d63 55%,#24123f)}
+#load .weg{position:absolute;left:0;top:0;width:100%;height:100%}
+#load .streep{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-mask:linear-gradient(transparent,#000 35%);mask:linear-gradient(transparent,#000 35%)}
+#load .streep i{position:absolute;left:50%;top:0;width:10px;margin-left:-5px;background:#fff3df;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);animation:streep 1.1s cubic-bezier(.55,0,.9,.55) infinite;opacity:0;height:14%}
+#load .streep i:nth-child(2){animation-delay:-.275s}#load .streep i:nth-child(3){animation-delay:-.55s}#load .streep i:nth-child(4){animation-delay:-.825s}
+@keyframes streep{0%{transform:translateY(0) scale(.2,.1);opacity:0}15%{opacity:1}100%{transform:translateY(46vh) scale(1.7,1.8);opacity:1}}
+#load .palm{position:absolute;bottom:calc(100% - var(--hz) - 7%);height:34%;fill:#1d1040}
+#load .palm.l{left:-3%}#load .palm.r{left:auto;right:-3%;transform:scaleX(-1)}
+#load svg.palm{width:auto}
+#load .voet{position:absolute;left:0;right:0;bottom:calc(var(--b) + 7%);display:grid;justify-items:center;gap:10px}
+@media(orientation:landscape) and (max-height:520px){#load{--hz:66%}#load .logo{top:calc(var(--t) + 4%)}#load .logo b{font-size:56px}#load .logo i{font-size:66px}#load .voet{bottom:calc(var(--b) + 4%)}}
 body:not([data-mode=load]) #load{opacity:0;pointer-events:none}
 .logo{margin:0;font-weight:800;font-style:italic;line-height:.8;color:var(--cream);position:relative;display:inline-block;transform:rotate(-4deg);filter:drop-shadow(0 5px 0 rgba(26,18,48,.55))}
 .logo b{display:block;font-size:clamp(64px,17vmin,150px);letter-spacing:.01em;background:linear-gradient(#fff 10%,#ffe9a8 44%,#ff8a4a 52%,#ff4f6d 86%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .12em .05em 0}
 .logo i{font:400 clamp(74px,20vmin,178px)/.7 "Mr Dafoe","Brush Script MT",cursive;color:var(--sun);display:block;margin:-.26em 0 0 .42em;text-shadow:0 3px 0 #c22b52}
-#load .track{width:min(300px,70vw);height:8px;background:rgba(26,18,48,.55);margin-top:26px;overflow:hidden}#bar{height:100%;background:var(--sun);transform:scaleX(0);transform-origin:0 0;transition:transform .25s}
-#loadTxt{font-size:19px;color:#fff}
+#load .track{width:min(300px,70vw);height:10px;border-radius:8px;background:rgba(20,10,40,.75);box-shadow:0 0 0 2px rgba(255,243,223,.35);overflow:hidden}#bar{height:100%;background:var(--sun);transform:scaleX(0);transform-origin:0 0;transition:transform .25s}
+#loadTxt{font-size:19px;color:#fff;text-shadow:0 2px 6px #000a}
 </style>
-<div id="load"><div class="logo"><b>COAST</b><i>Racer</i></div><div class="track"><div id="bar"></div></div><div id="loadTxt">Laden</div></div>
+<div id="load"><div class="zon"></div><svg class="bergen" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path fill="#5a2670" d="M0 20V9l9-5 8 7 7-4 11 9 7 4h16l6-5 9-8 7 6 8-9 12 8v8z"/></svg><div class="grond"><svg class="weg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#2c2147" d="M48.6 0h2.8L122 100H-22z"/><path fill="#ff4f6d" d="M48.6 0 -22 100h9L49 0zM51.4 0 122 100h-9L51 0z"/></svg><div class="streep"><i></i><i></i><i></i><i></i></div></div><svg class="palm l" viewBox="0 0 100 200" aria-hidden="true"><path d="M30 200C38 140 40 95 52 52l8 2C50 98 48 145 46 200z"/><path d="M56 52C40 30 18 30 2 48c20-8 38-4 54 6C38 52 18 66 12 92c12-20 28-32 46-34-8 14-9 30-4 46 0-20 6-36 14-46 12 6 22 18 24 36 6-24-4-42-22-48 12-4 24-2 30 4-8-20-28-26-42-4C58 30 46 16 28 14c16 8 24 22 28 38z"/></svg><svg class="palm r" viewBox="0 0 100 200" aria-hidden="true"><path d="M30 200C38 140 40 95 52 52l8 2C50 98 48 145 46 200z"/><path d="M56 52C40 30 18 30 2 48c20-8 38-4 54 6C38 52 18 66 12 92c12-20 28-32 46-34-8 14-9 30-4 46 0-20 6-36 14-46 12 6 22 18 24 36 6-24-4-42-22-48 12-4 24-2 30 4-8-20-28-26-42-4C58 30 46 16 28 14c16 8 24 22 28 38z"/></svg><div class="logo"><b>COAST</b><i>Racer</i></div><div class="voet"><div class="track"><div id="bar"></div></div><div id="loadTxt">Laden</div></div></div>
 
 <style>
 #menu{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;padding:calc(var(--t) + 22px) var(--r) calc(var(--b) + 22px) max(var(--l),4vw);pointer-events:none;background:linear-gradient(90deg,rgba(26,18,48,.42),transparent 46%)}
