@@ -1,8 +1,8 @@
 // Fijne afwerking van de roadster: de neus (roosters, koplampen, splitter) en het interieur
 import * as THREE from 'three';
-import { M, merge, limb as limb0, box, cyl, sph, lerp, clamp, canvasTex, TAU } from './util.js?v=2612251215';
-import { std, patch } from './fx.js?v=2612251215';
-import { curve, cr, geo } from './car.js?v=2612251215';
+import { M, merge, limb as limb0, box, cyl, sph, lerp, clamp, canvasTex, TAU } from './util.js?v=2612251219';
+import { std, patch } from './fx.js?v=2612251219';
+import { curve, cr, geo, opRand } from './car.js?v=2612251219';
 
 // op telefoons: dezelfde vormen met minder vlakken
 let LICHT = false; export const zetLicht = v => { LICHT = v; };
@@ -32,6 +32,7 @@ class Vlak {
   N(u, fy) { const f = this.f0, a = f(u - .01, fy), b = f(u + .01, fy), c = f(u, fy - .012), d = f(u, fy + .012), x = b.map((q, i) => q - a[i]), y = d.map((q, i) => q - c[i]), n = [y[1] * x[2] - y[2] * x[1], y[2] * x[0] - y[0] * x[2], y[0] * x[1] - y[1] * x[0]], l = Math.hypot(...n) || 1, s = n[2] * this.dir > 0 ? -1 : 1; return n.map(q => q / l * s); }
   F(u, fy, o = 0) { const p = this.f0(u, fy); if (!o) return p; const n = this.N(u, fy); return p.map((q, i) => q + n[i] * o); }
   huid(GAT, nx = 150, na = 74) { if (LICHT) { nx = 104; na = 52; } const V_ = []; for (let i = 0; i <= na; i++) V_.push(i / na * .5); for (let i = 1; i <= 18; i++) V_.push(.5 + i / 36); const P = [], I = [], C = [], w = nx + 1; for (const v of V_) { const q = cr(this.sc, v), fy = clamp((q[1] - this.b0) / (this.c0 - this.b0)); for (let i = 0; i <= nx; i++) { const u = i / nx * 2 - 1; P.push(...this.pt(u * q[0], q[1], u, fy)); C.push([u, fy]); } }
+    for (const [G] of GAT) { const f = (i, j) => { if (i < 0 || j < 0 || i >= nx || j >= V_.length - 1 || V_[j] >= .5) return 0; const a = j * w + i; return +binnen(G, (C[a][0] + C[a + 1][0]) / 2, (C[a][1] + C[a + w][1]) / 2); }, z = []; for (let j = 0; j < V_.length; j++) for (let i = 0; i <= nx; i++) { const n = f(i, j) + f(i - 1, j) + f(i, j - 1) + f(i - 1, j - 1); if (n && n < 4) z.push([j * w + i, opRand(G, ...C[j * w + i], .8, .47)]); } for (const [k, [u, fy]] of z) { const p = this.f0(u, fy); P[k * 3] = p[0]; P[k * 3 + 1] = p[1]; P[k * 3 + 2] = p[2]; } }
     for (let j = 0; j < V_.length - 1; j++) for (let i = 0; i < nx; i++) { const a = j * w + i, u = (C[a][0] + C[a + 1][0]) / 2, y = (C[a][1] + C[a + w][1]) / 2; if (V_[j] < .5 && GAT.some(([p]) => binnen(p, u, y))) continue; this.dir > 0 ? I.push(a, a + w, a + 1, a + 1, a + w, a + w + 1) : I.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); } return geo(P, I); }
   vul(P, o, nr, nc, L, c, kr = 1) { const ys = P.map(p => p[1]), a = Math.min(...ys), b = Math.max(...ys), q = [], x = [], w = nc + 1; for (let j = 0; j <= nr; j++) { const y = lerp(a + .002, b - .002, j / nr), r = rij(P, y) || [0, 0], m = (r[0] + r[1]) / 2; for (let i = 0; i <= nc; i++) { const u = m + (lerp(r[0], r[1], i / nc) - m) * kr, g = this.f0(u, y); q.push(g[0], g[1], g[2] - o * this.dir); } } for (let j = 0; j < nr; j++) for (let i = 0; i < nc; i++) { const k = j * w + i; x.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); } L.push({ g: geo(q, x), c }); }
   gat(P, d, D, GL, GR, r = .0085, c = 0x0b0b0d) { const n = P.length, q = [], x = []; for (let i = 0; i <= n; i++) { const p = P[i % n], a = this.f0(p[0], p[1]); q.push(a[0], a[1], a[2], a[0], a[1], a[2] + d * this.dir); } for (let i = 0; i < n; i++) { const k = i * 2; x.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); } D.push({ g: geo(q, x), c: 0x0a0a0c }); this.vul(P, -d, 8, 14, GR, 0xffffff, 1.02); GL.push({ g: limb([...P, P[0], P[1]].map(p => this.F(p[0], p[1], .001)), [r], n * 3, 7), c }); }
@@ -42,8 +43,8 @@ let hon; const rooster = GR => { const g = merge(GR), p = g.attributes.position,
 export const embleemTex = () => canvasTex(256, 256, (x, w) => { const g = x.createLinearGradient(0, 0, 0, w); g.addColorStop(0, '#2a1550'); g.addColorStop(1, '#ff5a78'); x.fillStyle = g; x.fillRect(0, 0, w, w); x.fillStyle = '#ffd23f'; x.beginPath(); x.arc(w / 2, w * .56, w * .27, 0, TAU); x.fill(); x.fillStyle = '#1c1238'; for (let k = 0; k < 4; k++) x.fillRect(0, w * (.60 + k * .10), w, w * (.018 + k * .012)); });
 
 // omtrek van de koplamp in (t, v): a 0 = buitenkant, 1 = binnenpunt; b 0 = onder, 1 = boven
-export const LV = (a, b) => [lerp(lerp(1.988, 2.002, a), lerp(1.712, 1.984, Math.pow(a, .88)), b), lerp(.448, .752, a) + (b - .5) * .012];
-export const LAMP = (() => { const P = []; for (let i = 0; i <= 20; i++) P.push(LV(i / 20, 0)); for (let i = 20; i >= 0; i--) P.push(LV(i / 20, 1)); return P; })();
+export const LV = (a, b) => [lerp(lerp(1.955, 2.000, Math.pow(a, .55)), lerp(1.665, 1.980, Math.pow(a, .86)), b), lerp(.452, .745, a) + (b - .5) * lerp(.050, .004, a)];
+export const LAMP = (() => { const P = []; for (let i = 0; i <= 20; i++) P.push(LV(i / 20, 0)); for (let i = 20; i >= 0; i--) P.push(LV(i / 20, 1)); let Q = P; for (let k = 0; k < 3; k++) { const o = []; for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length]; o.push([lerp(a[0], b[0], .25), lerp(a[1], b[1], .25)], [lerp(a[0], b[0], .75), lerp(a[1], b[1], .75)]); } Q = o; } return Q.filter((_, i) => i % 3 === 0); })();
 // luchtuitlaat achter het voorwiel, in (t, v)
 export const KIEUW = rond([[.812, .430], [.668, .430], [.553, .165], [.660, .165]], .16, 4);
 export { binnen, rond };
@@ -65,8 +66,8 @@ export function neus({ B, T1, add, body, paint, dark, gloss, metal, plaat }) {
   for (const s of [1, -1]) { const p = f0(s * .97, .02), n = N(s * .93, .2); GL.push({ g: kus(.010, .060, .085, .3), c: 0x0b0b0d, m: M(p[0] + n[0] * .024, .200, p[2] + n[2] * .024, 0, -s * .75, 0) }); }
   vul(rond([[-.985, .062], [.985, .062], [.985, .001], [-.985, .001]], .02), .0025, 2, 50, D, zwart); // zwarte onderrand
   // naden: motorkap boven, bumper opzij, sleepoogkapje
-  const naad = (q, r = .0026) => D.push({ g: limb(q, [r], q.length * 2, 4), c: 0x050506 }); { const q = []; for (let i = 0; i <= 26; i++) q.push(F(lerp(-.93, .93, i / 26), .945 + .012 * Math.abs(i / 13 - 1) ** 3, .0004)); naad(q); const e = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU; e.push(F(.30 + Math.cos(a) * .024, .335 + Math.sin(a) * .036, .0004)); } naad(e, .0014); }
-  for (const s of [1, -1]) naad(Array.from({ length: 12 }, (_, i) => B.p(T1 - .002, lerp(.03, .44, i / 11), s, .0006)), .0024);
+  const naad = (q, r = .0026) => D.push({ g: limb(q, [r], q.length * 2, 4), c: 0x050506 }); { const q = []; q.push(B.p(1.991, .738, -1, .0006)); for (let i = 0; i <= 26; i++) q.push(F(lerp(-.60, .60, i / 26), .940 + .016 * Math.abs(i / 13 - 1) ** 3, .0004)); q.push(B.p(1.991, .738, 1, .0006)); naad(q); const e = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU; e.push(F(.30 + Math.cos(a) * .024, .335 + Math.sin(a) * .036, .0004)); } naad(e, .0014); }
+  for (const s of [1, -1]) naad(Array.from({ length: 12 }, (_, i) => B.p(T1 - .002 - .055 * Math.pow(i / 11, 6), lerp(.03, .428, i / 11), s, .0006)), .0024);
   for (const s of [1, -1]) for (const y of [.36]) D.push({ g: cyl(.0085, .0085, .006, 14), c: 0x141518, m: (() => { const p = F(s * .62, y, .001); return M(p[0], p[1], p[2], Math.PI / 2); })() }); // parkeersensoren
   // eigen embleem: zon boven de golven
   { const e = embleemTex(), p = F(0, .885, .003), n = N(0, .885), rx = Math.atan2(n[1], -n[2]); const m = add(new THREE.CircleGeometry(.0275, 30), std({ map: e, roughness: .25, metalness: .3 }), body, false, 'embleem'); m.position.set(...p); m.rotation.set(rx, Math.PI, 0, 'YXZ'); m.rotation.set(0, Math.PI, 0); m.rotateX(-rx); MT.push({ g: new THREE.TorusGeometry(.0290, .0030, 8, 34), m: M(...p, rx) }); }
@@ -75,10 +76,10 @@ export function neus({ B, T1, add, body, paint, dark, gloss, metal, plaat }) {
 
   /* koplampen: verzonken huis met projectorlenzen, lichtgeleiders en een helder glas ervoor */
   const LP = (a, b, s, o) => { const [t, v] = LV(a, b); return B.p(t, v, s, o); }, vlak = (a0, a1, b0, b1, s, o, na = 10, nb = 4) => { const q = [], x = [], uv = [], w = nb + 1; for (let i = 0; i <= na; i++) for (let j = 0; j <= nb; j++) { const a = lerp(a0, a1, i / na), b = lerp(b0, b1, j / nb); q.push(...LP(a, b, s, typeof o === 'function' ? o(a, b) : o)); uv.push(a, b); } for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) { const k = i * w + j; x.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); } const g = geo(q, x); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return g; };
-  const diep = a => -lerp(.038, .008, Math.pow(a, 1.4)), glas = [], LG = [], om = s => { const q = []; for (let i = 0; i <= 16; i++) q.push([i / 16, 0]); for (let i = 1; i <= 4; i++) q.push([1, i / 4]); for (let i = 15; i >= 0; i--) q.push([i / 16, 1]); for (let i = 3; i >= 0; i--) q.push([0, i / 4]); return q; };
-  for (const s of [1, -1]) { const O = om(s); D.push({ g: vlak(0, 1, 0, 1, s, diep, 22, 8), c: 0x040506 }); GL.push({ g: limb(O.map(([a, b]) => LP(a, b, s, .001)), [.0050], 130, 6), c: 0x070709 });
-    { const q = [], x = []; O.forEach(([a, b]) => q.push(...LP(a, b, s, 0), ...LP(a, b, s, diep(a)))); for (let i = 0; i < O.length - 1; i++) { const k = i * 2; x.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); } D.push({ g: geo(q, x), c: 0x060708 }); }
-    glas.push({ g: vlak(0, 1, 0, 1, s, .0015, 26, 10) });
+  const diep = a => -lerp(.038, .008, Math.pow(a, 1.4)), glas = [], LG = [], AV = v => clamp((v - .452) / .293), OM = [...LAMP, LAMP[0], LAMP[1]];
+  for (const s of [1, -1]) { const O = OM; D.push({ g: vlak(0, 1, 0, 1, s, diep, 22, 8), c: 0x040506 }); GL.push({ g: limb(O.map(([t, v]) => B.p(t, v, s, .0002)), [.0026], O.length * 2, 6), c: 0x070709 });
+    { const q = [], x = []; O.forEach(([t, v]) => q.push(...B.p(t, v, s, 0), ...B.p(t, v, s, diep(AV(v)) - .004))); for (let i = 0; i < O.length - 1; i++) { const k = i * 2; x.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); } D.push({ g: geo(q, x), c: 0x060708 }); }
+    glas.push({ g: vlak(0, 1, 0, 1, s, -.0008, 26, 10) });
     // lichtgeleider: onderlangs, met twee opstaande haken
     const buis = (P, r = .0042) => HL.push({ g: limb(P.map(([a, b]) => LP(a, b, s, diep(a) * .18)), [r], P.length * 5, 6) }); buis([[.055, .80], [.050, .45], [.060, .16], [.14, .11], [.30, .11], [.50, .13], [.70, .20], [.88, .34]]); buis([[.375, .80], [.350, .50], [.365, .24], [.42, .17]], .0036);
     // projectorlenzen in metalen kokers

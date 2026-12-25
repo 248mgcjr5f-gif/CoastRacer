@@ -1,8 +1,8 @@
 // Yvan en zijn passagiers: realistische figuren met skelet
 // Basismodellen: Microsoft Rocketbox Avatar Library (MIT-licentie, (c) 2020 Microsoft), aangepast voor dit spel
 import * as THREE from 'three';
-import { V, M, merge, limb, sph, lerp, clamp } from './util.js?v=2612251215';
-import { std, patch } from './fx.js?v=2612251215';
+import { V, M, merge, limb, sph, lerp, clamp } from './util.js?v=2612251219';
+import { std, patch } from './fx.js?v=2612251219';
 
 export const uHair = { value: 1 };
 function glasses(up, tint = 0x0c0c10) { const P = [], y = up ? .098 : .014, z = up ? -.080 : -.094, rx = up ? .42 : 0; const q = M(0, y, z, rx); for (const s of [1, -1]) { P.push({ g: sph(1, 16, 10), c: tint, m: q.clone().multiply(M(s * .034, 0, 0, 0, s * -.18, 0, .029, .021, .006)) }, { g: limb([[s * .061, .006, .004], [s * .078, .006, .05], [s * .078, -.006, .10]], [.003], 6, 5), c: 0x17171a, m: q }); } P.push({ g: limb([[-.01, .004, -.004], [0, .007, -.006], [.01, .004, -.004]], [.003], 4, 5), c: 0x17171a, m: q }); return P; }

@@ -1,8 +1,8 @@
 // De roadster van Yvan (eigen ontwerp) en het overige verkeer
 import * as THREE from 'three';
-import { V, M, merge, limb, box, cyl, sph, lerp, clamp, sstep, canvasTex, TAU, col } from './util.js?v=2612251215';
-import { std, patch } from './fx.js?v=2612251215';
-import { neus, staart, cabine, stuurwiel, kus, wiel, klauw, zetLicht, embleemTex, binnen, LAMP, KIEUW } from './afwerking.js?v=2612251215';
+import { V, M, merge, limb, box, cyl, sph, lerp, clamp, sstep, canvasTex, TAU, col } from './util.js?v=2612251219';
+import { std, patch } from './fx.js?v=2612251219';
+import { neus, staart, cabine, stuurwiel, kus, wiel, klauw, zetLicht, embleemTex, binnen, LAMP, KIEUW } from './afwerking.js?v=2612251219';
 
 // Vloeiende tabelcurve (monotone Hermite)
 export const curve = P => { const n = P.length, m = []; const d = i => (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]); for (let i = 0; i < n; i++) { if (i === 0) m.push(d(0)); else if (i === n - 1) m.push(d(n - 2)); else { const a = d(i - 1), b = d(i); m.push(a * b <= 0 ? 0 : 2 * a * b / (a + b)); } }
@@ -15,9 +15,11 @@ export const cr = (p, t) => { // Catmull-Rom door 2D-punten
 export const LAKL = 'reflectedLight.directSpecular=reflectedLight.directSpecular/(1.+.75*reflectedLight.directSpecular); clearcoatSpecularDirect=clearcoatSpecularDirect/(1.+.35*clearcoatSpecularDirect);';
 
 // Carrosserie als loft: secties langs t (vooruit = +t, model -z)
+// punten op de rand van een opening precies op de omtrek leggen: geen kartels
+export const opRand = (P, x, y, sx = 1, sy = 1) => { let b = 1e9, r = [x, y]; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const ax = P[j][0], ay = P[j][1], dx = P[i][0] - ax, dy = P[i][1] - ay, l = (dx * sx) ** 2 + (dy * sy) ** 2 || 1e-9, k = clamp(((x - ax) * dx * sx * sx + (y - ay) * dy * sy * sy) / l), qx = ax + dx * k, qy = ay + dy * k, d = ((x - qx) * sx) ** 2 + ((y - qy) * sy) ** 2; if (d < b) { b = d; r = [qx, qy]; } } return r; };
 export class Body {
   constructor(d) { this.d = d; this.W = curve(d.W); this.S = curve(d.S); this.C = curve(d.C); this.B = curve(d.B); }
-  warp(t, x) { const w = this.d.warp; return w && t > w[0] ? w[1] * (t - w[0]) * Math.min(1, (t - w[0]) / .06) * Math.pow(Math.min(1, Math.abs(x) / this.W(t)), w[2]) : 0; } // hoeken van de neus naar achter
+  warp(t, x) { const w = this.d.warp; return w && t > w[0] ? w[1] * (t - w[0]) * Math.min(1, (t - w[0]) / .24) * Math.pow(Math.min(1, Math.abs(x) / this.W(t)), w[2]) : 0; } // hoeken van de neus naar achter
   yb(t) { const d = this.d; let y = this.B(t); for (const a of d.axles) { const u = Math.abs(t - a); if (u < d.R) y = Math.max(y, d.ay + Math.sqrt(d.R * d.R - u * u)); } return y; }
   arch(t) { let k = 0; for (const a of this.d.axles) k = Math.max(k, 1 - sstep(this.d.R * .85, this.d.R * 1.35, Math.abs(t - a))); return k; }
   sec(t) {
@@ -35,8 +37,8 @@ export class Body {
     return geo(P, I);
   }
   // panelen delen dezelfde punten en normalen, zodat het licht doorloopt over de naden
-  panels(nv, skip, name) {
-    const st = this.stations(), P = [], w = nv * 2 + 1, L = {}, all = []; for (const t of st) for (let j = 0; j < w; j++) { const v = j <= nv ? j / nv : (2 * nv - j) / nv; P.push(...this.p(t, v, j <= nv ? 1 : -1)); }
+  panels(nv, skip, name, gaten = [], binnen) {
+    const st = this.stations(), P = [], w = nv * 2 + 1, L = {}, all = [], in_ = gaten.map(G => (i, j) => i >= 0 && j >= 0 && i < st.length - 1 && j < nv && binnen(G, (st[i] + st[i + 1]) / 2, (j + .5) / nv)); st.forEach((t0, i) => { for (let j = 0; j < w; j++) { let t = t0, v = j <= nv ? j / nv : (2 * nv - j) / nv; const J = Math.round(v * nv); gaten.forEach((G, g) => { const f = in_[g], n = f(i, J) + f(i - 1, J) + f(i, J - 1) + f(i - 1, J - 1); if (n && n < 4) [t, v] = opRand(G, t, v, 1, .9); }); P.push(...this.p(t, v, j <= nv ? 1 : -1)); } });
     for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < w - 1; j++) { const v = (j < nv ? j + .5 : 2 * nv - j - .5) / nv, t = (st[i] + st[i + 1]) / 2; if (skip(t, v)) continue; const a = i * w + j, q = [a, a + w, a + 1, a + 1, a + w, a + w + 1]; all.push(...q); (L[name(t, v, j < nv ? 1 : -1)] ??= []).push(...q); }
     const G = geo(P, all), out = {}; for (const k in L) { const g = out[k] = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'uv']) g.setAttribute(n, G.attributes[n]); g.setIndex(L[k]); } return out;
   }
@@ -73,10 +75,10 @@ export function makeRoadster(licht = false) {
   // Maten: 4,25 m lang, 1,82 m breed, 1,30 m hoog, wielbasis 2,48 m
   const G = new THREE.Group(), body = new THREE.Group(); G.add(body); const AF = 1.28, AR = -1.20, T0 = -1.98, T1 = 2.02, gs = (x, m, w) => Math.exp(-(((x - m) / w) ** 2));
   const B = new Body({
-    t0: T0, t1: T1, n: licht ? 72 : 116, warp: [1.655, .86, 2.5], axles: [AF, AR], R: .382, ay: .335, extra: [.40, -.90, .455, -.685, .62, ...Array.from({ length: licht ? 20 : 30 }, (_, i) => .545 + i * (licht ? .0140 : .0092)), ...Array.from({ length: licht ? 24 : 34 }, (_, i) => 1.700 + i * (licht ? .0135 : .0094))], f: [.945, .985, .990, .945, .80, .42],
+    t0: T0, t1: T1, n: licht ? 72 : 116, warp: [1.540, .70, 2.2], axles: [AF, AR], R: .382, ay: .335, extra: [.40, -.90, .455, -.685, .62, ...Array.from({ length: licht ? 20 : 30 }, (_, i) => .545 + i * (licht ? .0140 : .0092)), ...Array.from({ length: licht ? 24 : 34 }, (_, i) => 1.600 + i * (licht ? .0172 : .0120))], f: [.945, .985, .990, .945, .80, .42],
     W: [[T0, .800], [-1.93, .845], [-1.80, .888], [-1.55, .915], [AR, .922], [-.72, .872], [-.1, .850], [.45, .852], [.95, .878], [AF, .892], [1.58, .880], [1.8, .866], [1.93, .850], [T1, .832]],
-    S: [[T0, .835], [-1.8, .842], [-1.6, .858], [AR, .878], [-.65, .828], [0, .795], [.45, .79], [.95, .812], [AF, .818], [1.6, .762], [1.86, .672], [T1, .600]],
-    C: [[T0, .992], [-1.92, .972], [-1.80, .938], [-1.6, .912], [-1.0, .918], [-.5, .895], [.4, .90], [.56, .90], [1.1, .860], [1.56, .786], [1.86, .704], [T1, .640]],
+    S: [[T0, .835], [-1.8, .842], [-1.6, .858], [AR, .878], [-.65, .828], [0, .795], [.45, .79], [.95, .812], [1.10, .816], [1.30, .800], [1.48, .764], [1.66, .718], [1.84, .671], [T1, .624]],
+    C: [[T0, .992], [-1.92, .972], [-1.80, .938], [-1.6, .912], [-1.0, .918], [-.5, .895], [.4, .90], [.56, .90], [1.1, .860], [1.50, .796], [1.86, .706], [T1, .656]],
     B: [[T0, .350], [-1.90, .325], [-1.66, .275], [-1.5, .25], [AR, .19], [0, .155], [1.24, .16], [1.60, .186], [1.8, .188], [T1, .188]],
     // zijkant hol achter het voorwiel, schouder boven het achterwiel, twee vouwen in de motorkap
     mod: t => [-.020 * gs(t, -.05, .55), .010 * gs(t, AR, .45) + .004 * gs(t, AF, .4), .010 * sstep(.45, .9, t) * sstep(2.0, 1.6, t) + .012 * gs(t, AR, .4), .017 * sstep(.5, .85, t) * sstep(1.95, 1.5, t)],
@@ -87,9 +89,9 @@ export function makeRoadster(licht = false) {
     o += .0200 * nok(v - (.462 - .022 * sstep(.75, -.6, t)), .085) * tus(t, -.95, .78, .16);              // schouderlijn over de deur
     o -= .0300 * gs(v, .300, .085) * tus(t, -.62, .62, .22);                                              // holle deur eronder
     { const c = lerp(.075, .275, sstep(.62, -.86, t)); o += .0260 * nok(v - c, .080) * tus(t, -.84, .60, .14); } // oplopende dorpellijn
-    o += .0260 * gs(v, .47, .13) * gs(t, AR + .02, .36) + .0110 * gs(v, .46, .12) * gs(t, AF, .30);          // brede heupen
-    for (const a of [AF, AR]) { const r = Math.hypot(t - a, y - .335); o += .0095 * nok(r - .400, .030) * (v < .5 ? 1 : 0) * sstep(.20, .36, y); }      // omgezette wielrand
-    { const c = lerp(.775, .835, sstep(.5, 1.95, t)); o += .0210 * nok(v - c, .055) * tus(t, .84, 1.86, .24) - .0110 * gs(v, .93, .07) * tus(t, .80, 1.80, .20); } // twee krachtlijnen
+    o += .0260 * gs(v, .47, .13) * gs(t, AR + .02, .36) + .0060 * gs(v, .38, .12) * gs(t, AF - .20, .24);          // brede heupen
+    for (const a of [AF, AR]) { const r = Math.hypot(t - a, y - .335); o += .0095 * nok(r - .400, .030) * sstep(.52, .40, v) * sstep(.20, .36, y); }      // omgezette wielrand
+    { const c = lerp(.775, .835, sstep(.5, 1.95, t)); o += .0210 * nok(v - c, .055) * tus(t, .84, 1.72, .26) - .0110 * gs(v, .93, .07) * tus(t, .80, 1.80, .20); } // twee krachtlijnen
     o -= .0130 * Math.exp(-(((t + .40) / .050) ** 2) - ((v - .418) / .030) ** 2);                          // kom achter de deurgreep
     o += .0100 * nok(v - .60, .07) * tus(t, -1.90, -1.0, .10);                                           // vouw naast de kofferklep
     return o * eind; };
@@ -98,7 +100,7 @@ export function makeRoadster(licht = false) {
   const parts = {}, add = (g, m, p = body, sh = true, name) => { const o = new THREE.Mesh(g, m); o.castShadow = sh && (!licht || /deur|motorkap|scherm|klep|bumper|softtop|chassis/.test(name || '')); o.receiveShadow = true; p.add(o); if (name) { o.name = name; parts[name] = o; } return o; };
   const cut = t => t > -.90 && t < .40;
   /* koets: motorkap, deuren, schermen, kofferklep als aparte panelen */
-  const P = B.panels(licht ? 44 : 60, (t, v) => cut(t) && v > .60 || t > .54 && t < .83 && v < .44 && binnen(KIEUW, t, v) || t > 1.69 && binnen(LAMP, t, v), (t, v, s) => t > .455 && v > .665 ? 'motorkap' : t > -.685 && t <= .455 && v < .62 ? (s > 0 ? 'deurR' : 'deurL') : t > .455 ? 'voorschermen' : v > .70 && t < -.90 ? 'kofferklep' : 'achterschermen'); 
+  const P = B.panels(licht ? 44 : 60, (t, v) => cut(t) && v > .60 || t > .54 && t < .83 && v < .44 && binnen(KIEUW, t, v) || t > 1.58 && binnen(LAMP, t, v), (t, v, s) => t > .455 && v > .665 ? 'motorkap' : t > -.685 && t <= .455 && v < .62 ? (s > 0 ? 'deurR' : 'deurL') : t > .455 ? 'voorschermen' : v > .70 && t < -.90 ? 'kofferklep' : 'achterschermen', [KIEUW, LAMP], binnen); 
   // portieren scharnieren vooraan; bekleding, spiegel en sierlijst draaien mee
   const doors = {}, DP = { 1: { soft: [], metal: [], verf: [] }, '-1': { soft: [], metal: [], verf: [] } }; for (const q of [1, -1]) { const g = doors[q] = new THREE.Group(); g.position.set(q * .845, 0, -.455); body.add(g); }
   const hang = (g, q) => { g = g.clone(); g.translate(-q * .845, 0, .455); return g; };
@@ -111,10 +113,10 @@ export function makeRoadster(licht = false) {
   for (const s of [1, -1]) {
     D.push({ g: B.patch((a, b) => [lerp(-.76, .86, a), lerp(-.01, .050, b)], 30, 2, s, .016), c: bl });
     line(q => B.p(.455 + .03 * q, lerp(.055, .60, q), s, .0004)); line(q => B.p(-.685 - .10 * sstep(0, 1, q), lerp(.055, .60, q), s, .0004)); line(q => B.p(lerp(-.69, .46, q), .058, s, .0004), 18); // deurnaden
-    line(q => B.p(lerp(.47, 1.86, q), .665 - .02 * q, s, .0004), 26); line(q => B.p(lerp(-.92, -1.93, q), .705, s, .0004), 16); // motorkap en kofferklep
+    line(q => B.p(lerp(.47, 1.868, q), .665 - .02 * q, s, .0004), 26); line(q => B.p(lerp(-.92, -1.93, q), .705, s, .0004), 16); // motorkap en kofferklep
     { const q = [-.475, -.455, -.40, -.345, -.325].map((t, i) => B.p(t, .420, s, [-.004, .006, .008, .006, -.004][i])); DP[s].verf.push({ g: limb(q, [.0075, .0098, .0098, .0098, .0075], 22, 10, .75) }); if (s > 0) { const e = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * TAU, f = (x, k) => Math.sign(x) * Math.pow(Math.abs(x), k); e.push(B.p(-1.18 + f(Math.cos(a), .5) * .085, .545 + f(Math.sin(a), .5) * .040, s, .0004)); } D.push({ g: limb(e, [.0018], 60, 4), c: 0x050506 }); } }
     { const m = M(s * .972, .948, -.365, 0, s * .16, 0); DP[s].verf.push({ g: kus(.205, .100, .125, .55), m }); DP[s].soft.push({ g: kus(.200, .050, .118, .5), c: bl, m: M(s * .972, .917, -.362, 0, s * .16, 0) }, { g: kus(.196, .098, .020, .45), c: bl, m: M(s * .963, .945, -.306, 0, s * .16, 0) }, { g: limb([[s * .80, .862, -.395], [s * .845, .885, -.385], [s * .900, .912, -.372]], [.022, .015, .013], 8, 8), c: bl }); DP[s].metal.push({ g: kus(.172, .080, .005, .4), m: M(s * .961, .946, -.2955, 0, s * .16, 0) }); }
-    for (const [a, x] of [[AF, .695], [AR, .70]]) { const c = new THREE.CylinderGeometry(.379, .379, .34, 26, 1, true, .12, Math.PI - .24); c.rotateZ(Math.PI / 2); D.push({ g: c, c: 0x040405, m: M(s * x, .335, -a) }, { g: new THREE.CircleGeometry(.378, 24, .12, Math.PI - .24), c: 0x040405, m: M(s * .545, .335, -a, 0, Math.PI / 2, 0) }); }
+    for (const [a, x] of [[AF, .655], [AR, .70]]) { const c = new THREE.CylinderGeometry(.379, .379, .34, 26, 1, true, .12, Math.PI - .24); c.rotateZ(Math.PI / 2); D.push({ g: c, c: 0x040405, m: M(s * x, .335, -a) }, { g: new THREE.CircleGeometry(.378, 24, .12, Math.PI - .24), c: 0x040405, m: M(s * .545, .335, -a, 0, Math.PI / 2, 0) }); }
   }
   line(q => { const x = (q * 2 - 1) * .66; return [x, .905 + .006 * (1 - q * 4 * (1 - q)), -(.47 + .06 * (1 - (2 * q - 1) ** 2))]; }, 16);
   D.push({ g: box(1.30, .1, 3.1), c: 0x040405, m: M(0, .22, -.10) });

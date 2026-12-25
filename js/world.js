@@ -1,10 +1,10 @@
 // Bouwt de wereld in stukken van 80 m rond de route, plus lucht, licht en weer
 import * as THREE from 'three';
-import { V, M, merge, limb, box, cyl, rng, noise, fbm, ridge, lerp, clamp, sstep, damp, col, canvasTex, noiseTex, normTex, TAU } from './util.js?v=2612251215';
-import { U, skyU, makeSky, std, patch, FOGF, imgTex, loadImage, gtex } from './fx.js?v=2612251215';
-import { BIOMES, HW, CH, GAP, TUN, FORK, halte } from './track.js?v=2612251215';
-import { prop, mat, isTuft, tuftGeo, isHouse, foot, vorm, rotsvorm } from './props.js?v=2612251215';
-import { losse, slice } from './hit.js?v=2612251215';
+import { V, M, merge, limb, box, cyl, rng, noise, fbm, ridge, lerp, clamp, sstep, damp, col, canvasTex, noiseTex, normTex, TAU } from './util.js?v=2612251219';
+import { U, skyU, makeSky, std, patch, FOGF, imgTex, loadImage, gtex } from './fx.js?v=2612251219';
+import { BIOMES, HW, CH, GAP, TUN, FORK, halte } from './track.js?v=2612251219';
+import { prop, mat, isTuft, tuftGeo, isHouse, foot, vorm, rotsvorm } from './props.js?v=2612251219';
+import { losse, slice } from './hit.js?v=2612251219';
 
 const NR = `{ vec3 nt=texture2D(uNormT,NUV).xyz*2.-1.; normal=normalize(normal+(viewMatrix*vec4(nt.x,0.,nt.y,0.)).xyz*NK); }`;
 const uDeep = { value: new THREE.Color() }, uShal = { value: new THREE.Color() }, uNormT = { value: null }, uRefl = { value: null }, uReflM = { value: new THREE.Matrix4() }, uReflK = { value: 0 };
