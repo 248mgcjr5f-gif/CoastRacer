@@ -1,9 +1,9 @@
 /* Ander verkeer: eigen ontwerpen in hoekige jaren 80-stijl, met lampen en bumpers die de carrosserie volgen */
 import * as THREE from 'three';
-import { clamp, lerp, sstep, TAU, M, box, cyl, sph, limb, merge, canvasTex } from './util.js?v=2612241716';
-import { patch, std } from './fx.js?v=2612241716';
-import { Body, geo, curve, cr, LAKL } from './car.js?v=2612241716';
-import { slice, shape } from './hit.js?v=2612241716';
+import { clamp, lerp, sstep, TAU, M, box, cyl, sph, limb, merge, canvasTex } from './util.js?v=2612251155';
+import { patch, std } from './fx.js?v=2612251155';
+import { Body, geo, curve, cr, LAKL } from './car.js?v=2612251155';
+import { slice, shape } from './hit.js?v=2612251155';
 
 const KINDS = {
   hatch: { len: [-1.88, 1.86], ax: [1.18, -1.20], W: .825, R: .300, S: [[-1.88, .845], [-1.2, .875], [.7, .865], [1.5, .80], [1.86, .715]], C: [[-1.88, .90], [-1.2, .905], [.72, .905], [1.55, .825], [1.86, .735]], roof: [[-1.80, .90], [-1.66, 1.12], [-1.50, 1.325], [-1.30, 1.375], [-.4, 1.395], [.02, 1.380], [.16, 1.345], [.78, .895]], we: .60, win: [[-1.46, -.80], [-.70, .56]], ws: [.13, .76], bl: [-1.77, -1.49], seams: [-.75, .60], seat: -.32, cap: 1, hd: [.545, .675, .56, .94], tl: [.60, .80, .58, .97] },

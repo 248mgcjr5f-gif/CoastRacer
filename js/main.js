@@ -1,23 +1,23 @@
 // Coast Racer: spelverloop, besturing, camera en scherminfo
 import * as THREE from 'three';
-import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612241716';
-import { U, skyU, Post, ANI } from './fx.js?v=2612241716';
-import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612241716';
-import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612241716';
-import { World } from './world.js?v=2612241716';
-import { makeRoadster } from './car.js?v=2612241716';
-import { makeTraffic, trafficMats } from './traffic.js?v=2612241716';
-import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612241716';
-import { prop, loadFlora } from './props.js?v=2612241716';
-import { loadBuild } from './houses.js?v=2612241716';
-import { HOUSES } from './village.js?v=2612241716';
-import { Audio } from './audio.js?v=2612241716';
-import { Top } from './top.js?v=2612241716';
-import { Garage } from './garage.js?v=2612241716';
-import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612241716';
-import { WAGENS } from './wagens.js?v=2612241716';
-import { Slot } from './slot.js?v=2612241716';
-import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612241716';
+import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612251155';
+import { U, skyU, Post, ANI } from './fx.js?v=2612251155';
+import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612251155';
+import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612251155';
+import { World } from './world.js?v=2612251155';
+import { makeRoadster } from './car.js?v=2612251155';
+import { makeTraffic, trafficMats } from './traffic.js?v=2612251155';
+import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612251155';
+import { prop, loadFlora } from './props.js?v=2612251155';
+import { loadBuild } from './houses.js?v=2612251155';
+import { HOUSES } from './village.js?v=2612251155';
+import { Audio } from './audio.js?v=2612251155';
+import { Top } from './top.js?v=2612251155';
+import { Garage } from './garage.js?v=2612251155';
+import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612251155';
+import { WAGENS } from './wagens.js?v=2612251155';
+import { Slot } from './slot.js?v=2612251155';
+import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612251155';
 
 const $ = i => document.getElementById(i), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('costa-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('costa-' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -75,7 +75,7 @@ function readInput(dt) {
 const tick = () => new Promise(r => setTimeout(r, 0));
 const PROPS = 'palm palmtall tree plane pinea cypress poplar blossom pine pine2 bush scrub lavender sunflower rock cactus mesa1 mesa2 spire bale pole parasol sail lighthouse lifeguard balloon sails cow lantern lamp lamp2 gantryneon bushalte railpost marker rad gondel'.split(' ').concat(Object.keys(HOUSES));
 async function load() {
-  const bar = $('bar'), set = (p, t) => { bar.style.transform = `scaleX(${p})`; if (t) $('loadTxt').textContent = t; }; resize(); set(.03, 'Asfalt gieten'); await tick();
+  const bar = $('bar'), set = (p, t) => { bar.style.transform = `scaleX(${1 - p})`; $('loadP').textContent = Math.round(p * 100) + '%'; $('load').style.setProperty('--p', p); if (t) $('loadTxt').textContent = t; }; resize(); set(.03, 'Asfalt gieten'); await tick();
   try { await Promise.race([Promise.all(['800 40px "Barlow Condensed"', 'italic 800 40px "Barlow Condensed"', '60px "Mr Dafoe"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]); } catch { }
   world = new World(scene, ren, Q); window.world = world; set(.12, 'Roadster poetsen'); await tick();
   car = makeRoadster(); scene.add(car.group); set(.22, 'Yvan zoekt zijn zonnebril'); await tick();
@@ -87,7 +87,7 @@ async function load() {
   set(.78, 'Zon laten zakken'); newTrack('riviera', true); for (let i = 0; i < 16; i++) { world.update(148, V(0, 5, -148), 1); if (i % 4 === 0) { set(.78 + i / 16 * .1); await tick(); } }
   // alle shaders één keer vooraf tonen
   { const g = new THREE.Group(); for (const n of ['palm', 'lavender', 'nachtclub', 'mas', 'rock']) for (const p of prop(n)) { const m = new THREE.InstancedMesh(p.g, p.m, 1); m.setMatrixAt(0, new THREE.Matrix4().setPosition(0, -500, -130)); m.setColorAt(0, col(0xffffff)); m.frustumCulled = false; g.add(m); } scene.add(g); makePortraits(); const W = Object.values(rivalen.W).map(q => q.w.group); W.forEach((o, i) => { o.position.set(i * 4 - 8, -500, -130); o.visible = true; }); menuCam(0); ren.compile(scene, cam); set(.93, 'Motor warm draaien'); await tick(); render(0); scene.remove(g); for (const o of W) o.visible = false; }
-  await Promise.race([sky0, new Promise(r => setTimeout(r, 6000))]); set(1); await tick(); S.mode = 'menu'; document.body.dataset.mode = 'menu'; fillMenu(); requestAnimationFrame(loop); window.READY = 1; top.verbind();
+  await Promise.race([sky0, new Promise(r => setTimeout(r, 6000))]); set(1); await tick(); S.mode = 'menu'; document.body.dataset.mode = 'menu'; setTimeout(() => $('load').remove(), 1300); fillMenu(); requestAnimationFrame(loop); window.READY = 1; top.verbind();
 }
 function makePortraits() {
   const sc = new THREE.Scene(), c = new THREE.PerspectiveCamera(24, 1, .1, 20), rt = new THREE.WebGLRenderTarget(160, 160, { samples: 4 }), k = new THREE.DirectionalLight(0xfff0dc, 3.4); k.position.set(-1.5, 1.2, -2); sc.add(k, new THREE.HemisphereLight(0xffe8f0, 0xffb09a, 1.7)); sc.environment = scene.environment; sc.environmentIntensity = .4; const px = new Uint8Array(160 * 160 * 4), cv = document.createElement('canvas'); cv.width = cv.height = 160; const x = cv.getContext('2d'), h = V(); uHair.value = .2;

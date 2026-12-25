@@ -1,9 +1,9 @@
 // De vijf racewagens van de rivalen: eigen ontwerpen, allemaal open, zodat je ziet wie erin zit
 import * as THREE from 'three';
-import { V, M, merge, limb, box, cyl, sph, lerp, clamp, sstep, canvasTex, TAU } from './util.js?v=2612241716';
-import { std, patch } from './fx.js?v=2612241716';
-import { Body, geo, cr, LAKL } from './car.js?v=2612241716';
-import { slice, shape } from './hit.js?v=2612241716';
+import { V, M, merge, limb, box, cyl, sph, lerp, clamp, sstep, canvasTex, TAU } from './util.js?v=2612251155';
+import { std, patch } from './fx.js?v=2612251155';
+import { Body, geo, cr, LAKL } from './car.js?v=2612251155';
+import { slice, shape } from './hit.js?v=2612251155';
 
 const gs = (x, m, w) => Math.exp(-(((x - m) / w) ** 2)), rx = g => g.rotateX(Math.PI / 2), rz = g => g.rotateZ(Math.PI / 2), tor = (R, r, a = 10, b = 36) => new THREE.TorusGeometry(R, r, a, b);
 const ZW = 0x0c0c0e, RUB = 0x111113;
