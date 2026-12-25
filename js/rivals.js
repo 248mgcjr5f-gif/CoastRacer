@@ -1,9 +1,9 @@
 // De rivalen: vijf eigen personages met elk een eigen racewagen. Je komt ze onderweg tegen, één per etappe, en haalt ze in.
 // Figuren: eigen kleding, haar en accessoires op een basis uit de Microsoft Rocketbox Avatar Library (MIT-licentie)
 import * as THREE from 'three';
-import { V, M, merge, limb, sph, cyl, box, lerp, clamp, sstep, TAU } from './util.js?v=2612251219';
-import { std, patch } from './fx.js?v=2612251219';
-import { Person, extra, unpack, matsOf } from './people.js?v=2612251219';
+import { V, M, merge, limb, sph, cyl, box, lerp, clamp, sstep, TAU } from './util.js?v=2612251236';
+import { std, patch } from './fx.js?v=2612251236';
+import { Person, extra, unpack, matsOf } from './people.js?v=2612251236';
 
 const cm = p => [-p[0] / 100, p[1] / 100, -p[2] / 100]; // modelmaat (z vooruit) naar groepsruimte (-z vooruit)
 const man = { x: .0332, y: .099, z: -.0968 }, vrouw = { x: .031, y: .0901, z: -.0946 };

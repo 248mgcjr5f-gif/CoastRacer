@@ -6,7 +6,7 @@ const FX = ['klap-groot', 'klap-klein', ...['lotte', 'sofie', 'emma', 'nina', 'c
 export class Audio {
   constructor() {
     this.c = null; this.buf = {}; this.eb = {}; this.muted = false; try { this.muted = localStorage.getItem('costa-stil') === '1'; } catch { } this.want = -1; this.cur = -1; this.stuck = 0; this.lt = -1; this.rpm = 950; this.load = 0; this.pop = 0;
-    for (const w of ROEP) { const p = this.eb['o' + w] = fetch(new URL(`../audio/omroep-${w}.mp3?v=2612251219`, import.meta.url)).then(x => { if (!x.ok) throw new Error(x.status); return x.arrayBuffer(); }); p.catch(() => { }); }
+    for (const w of ROEP) { const p = this.eb['o' + w] = fetch(new URL(`../audio/omroep-${w}.mp3?v=2612251236`, import.meta.url)).then(x => { if (!x.ok) throw new Error(x.status); return x.arrayBuffer(); }); p.catch(() => { }); }
     // elke aanraking of toets wekt het geluid weer, ook na een oproep of appwissel
     const wake = () => { const c = this.c, now = performance.now(); if (c && !this.paused) { if (c.state === 'closed' || (c.state === 'running' && this.stuck > 2)) this.rebuild(); else if (c.state !== 'running') { this.t0 ??= now; if (now - this.t0 > 1200) { this.t0 = null; this.rebuild(); } } else this.t0 = null; } this.unlock(); }; for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && this.c && !this.paused) this.c.resume?.().catch(() => { }); });

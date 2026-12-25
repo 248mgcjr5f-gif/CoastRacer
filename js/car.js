@@ -1,8 +1,8 @@
 // De roadster van Yvan (eigen ontwerp) en het overige verkeer
 import * as THREE from 'three';
-import { V, M, merge, limb, box, cyl, sph, lerp, clamp, sstep, canvasTex, TAU, col } from './util.js?v=2612251219';
-import { std, patch } from './fx.js?v=2612251219';
-import { neus, staart, cabine, stuurwiel, kus, wiel, klauw, zetLicht, embleemTex, binnen, LAMP, KIEUW } from './afwerking.js?v=2612251219';
+import { V, M, merge, limb, box, cyl, sph, lerp, clamp, sstep, canvasTex, TAU, col } from './util.js?v=2612251236';
+import { std, patch } from './fx.js?v=2612251236';
+import { neus, staart, cabine, stuurwiel, kus, wiel, klauw, zetLicht, embleemTex, binnen, LAMP, KIEUW } from './afwerking.js?v=2612251236';
 
 // Vloeiende tabelcurve (monotone Hermite)
 export const curve = P => { const n = P.length, m = []; const d = i => (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]); for (let i = 0; i < n; i++) { if (i === 0) m.push(d(0)); else if (i === n - 1) m.push(d(n - 2)); else { const a = d(i - 1), b = d(i); m.push(a * b <= 0 ? 0 : 2 * a * b / (a + b)); } }
@@ -28,7 +28,16 @@ export class Body {
     const m = this.d.mod ? this.d.mod(t, s, b) : [0, 0, 0, 0];
     return [[w * x0, b], [w * x1 + m[0], lerp(b, s, .3)], [w * x2 + m[1], lerp(b, s, .74)], [w * f[3], s], [w * f[4], lerp(s, c, .62) + m[2]], [w * f[5], lerp(s, c, .96) + m[3]], [0, c]];
   }
-  p(t, v, side = 1, off = 0) { const q = cr(this.sec(t), v); if (this.d.rel) off += this.d.rel(t, v, q[1]); if (off) { const a = cr(this.sec(t), v - .01), b = cr(this.sec(t), v + .01); const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1; q[0] += ty / l * off; q[1] += -tx / l * off; } return [q[0] * side, q[1], -t + this.warp(t, q[0])]; }
+  // motorkap en spatborden als één gespannen vlak: plooien uitstrijken (dunne plaat), randen blijven liggen
+  strijk(a, b, v0, n = 40, m = 26, kracht = 30) { const w = m + 1, N = (n + 1) * w, A = [0, 1, 2].map(() => new Float64Array(N)), L = new Float64Array(N); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const q = this.p0(lerp(a, b, i / n), lerp(v0, 1, j / m)); for (let k = 0; k < 3; k++) A[k][i * w + j] = q[k]; }
+    const tau = 1 / 72; for (let it = 0; it < kracht / tau; it++) for (let k = 0; k < 3; k++) { const u = A[k], sg = k ? 1 : -1; for (let i = 1; i < n; i++) for (let j = 1; j <= m; j++) { const c = i * w + j, r = j < m ? u[c + 1] : sg * u[c - 1]; L[c] = u[c - w] + u[c + w] + u[c - 1] + r - 4 * u[c]; } for (let i = 2; i < n - 1; i++) for (let j = 2; j <= m; j++) { const c = i * w + j, r = j < m ? L[c + 1] : sg * L[c - 1]; u[c] -= tau * (L[c - w] + L[c + w] + L[c - 1] + r - 4 * L[c]); } for (let i = 0; i <= n; i++) if (!k) u[i * w + m] = 0; }
+    this.G = { a, b, v0, n, m, w, A }; }
+  g(t, v) { const { a, b, v0, n, m, w, A } = this.G, x = clamp((t - a) / (b - a)) * n, y0 = (v - v0) / (1 - v0) * m, y = Math.max(0, y0), i = Math.min(n - 1, Math.floor(x)), j = Math.min(m - 1, Math.floor(y)), f = x - i, h = y - j, c = (p, q, r, s, z) => .5 * (2 * q + (r - p) * z + (2 * p - 5 * q + 4 * r - s) * z * z + (3 * q - p - 3 * r + s) * z * z * z);
+    return A.map((u, k) => { const at = (I, J) => { I = Math.max(0, Math.min(n, I)); let sg = 1; if (J > m) { J = 2 * m - J; if (!k) sg = -1; } return sg * u[I * w + Math.max(0, J)]; }, rij = I => c(at(I, j - 1), at(I, j), at(I, j + 1), at(I, j + 2), h); return c(rij(i - 1), rij(i), rij(i + 1), rij(i + 2), f); }); }
+  p(t, v, side = 1, off = 0) { const G = this.G; if (!G || t < G.a || v < G.v0) return this.p0(t, v, side, off); const k = sstep(G.v0, G.v0 + .07, v) * sstep(G.a, G.a + .10, t) * sstep(G.b, G.b - .02, t), mix = (T, V_) => { const P = this.g(T, V_); if (k >= 1) return P; const Q = this.p0(T, V_); return P.map((q, i) => lerp(Q[i], q, k)); }, q = mix(t, v); 
+    { const e = .006, t0 = Math.max(G.a, t - e), t1 = Math.min(G.b, t + e), c = this.g(t0, v), d = this.g(t1, v), a = this.g(t, Math.max(G.v0, v - e)), b = this.g(t, Math.min(1, v + e)), x = d.map((z, i) => z - c[i]), y = b.map((z, i) => z - a[i]), n = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], l = Math.hypot(...n) || 1, s = n[0] * .3 + n[1] > 0 ? 1 : -1, o = off + (this.d.lijn ? this.d.lijn(t, v) : 0); if (o) for (let i = 0; i < 3; i++) q[i] += n[i] / l * s * o; }
+    q[0] *= side; return q; }
+  p0(t, v, side = 1, off = 0) { const q = cr(this.sec(t), v); if (this.d.rel) off += this.d.rel(t, v, q[1]); if (off) { const a = cr(this.sec(t), v - .01), b = cr(this.sec(t), v + .01); const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1; q[0] += ty / l * off; q[1] += -tx / l * off; } return [q[0] * side, q[1], -t + this.warp(t, q[0])]; }
   stations() { const s = new Set(), d = this.d, a = d.t0, b = d.t1, n = d.n || 60; for (let i = 0; i <= n; i++) s.add(lerp(a, b, i / n)); for (const x of d.axles) for (let i = -8; i <= 8; i++) s.add(x + d.R * Math.sin(i / 8 * Math.PI / 2) * .9999); (d.extra || []).forEach(x => s.add(x)); const r = [...s].sort((p, q) => p - q), o = [r[0]]; for (const x of r) if (x - o[o.length - 1] > .004) o.push(x); return o; }
   shell(nv = 26, skip) {
     const st = this.stations(), P = [], I = [], w = nv * 2 + 1;
@@ -81,7 +90,7 @@ export function makeRoadster(licht = false) {
     C: [[T0, .992], [-1.92, .972], [-1.80, .938], [-1.6, .912], [-1.0, .918], [-.5, .895], [.4, .90], [.56, .90], [1.1, .860], [1.50, .796], [1.86, .706], [T1, .656]],
     B: [[T0, .350], [-1.90, .325], [-1.66, .275], [-1.5, .25], [AR, .19], [0, .155], [1.24, .16], [1.60, .186], [1.8, .188], [T1, .188]],
     // zijkant hol achter het voorwiel, schouder boven het achterwiel, twee vouwen in de motorkap
-    mod: t => [-.020 * gs(t, -.05, .55), .010 * gs(t, AR, .45) + .004 * gs(t, AF, .4), .010 * sstep(.45, .9, t) * sstep(2.0, 1.6, t) + .012 * gs(t, AR, .4), .017 * sstep(.5, .85, t) * sstep(1.95, 1.5, t)],
+    mod: t => [-.020 * gs(t, -.05, .55), .010 * gs(t, AR, .45) + .004 * gs(t, AF, .4), .012 * gs(t, AR, .4), 0],
   });
   // reliëf in het plaatwerk: vouwen, holle deuren, wielranden en krachtlijnen op de motorkap
   const nok = (x, b) => { const k = Math.max(0, 1 - Math.abs(x) / b); return k * k * (3 - 2 * k) * .45 + k * .55; }, tus = (t, a, b, f) => sstep(a - f, a + f, t) * sstep(b + f, b - f, t);
@@ -91,10 +100,11 @@ export function makeRoadster(licht = false) {
     { const c = lerp(.075, .275, sstep(.62, -.86, t)); o += .0260 * nok(v - c, .080) * tus(t, -.84, .60, .14); } // oplopende dorpellijn
     o += .0260 * gs(v, .47, .13) * gs(t, AR + .02, .36) + .0060 * gs(v, .38, .12) * gs(t, AF - .20, .24);          // brede heupen
     for (const a of [AF, AR]) { const r = Math.hypot(t - a, y - .335); o += .0095 * nok(r - .400, .030) * sstep(.52, .40, v) * sstep(.20, .36, y); }      // omgezette wielrand
-    { const c = lerp(.775, .835, sstep(.5, 1.95, t)); o += .0210 * nok(v - c, .055) * tus(t, .84, 1.72, .26) - .0110 * gs(v, .93, .07) * tus(t, .80, 1.80, .20); } // twee krachtlijnen
     o -= .0130 * Math.exp(-(((t + .40) / .050) ** 2) - ((v - .418) / .030) ** 2);                          // kom achter de deurgreep
     o += .0100 * nok(v - .60, .07) * tus(t, -1.90, -1.0, .10);                                           // vouw naast de kofferklep
     return o * eind; };
+  B.d.lijn = (t, v) => .0045 * nok(v - lerp(.765, .800, sstep(.6, 1.9, t)), .075) * sstep(.62, 1.15, t) * sstep(1.95, 1.55, t);
+  B.strijk(.47, T1, .40);
   const paint = patch(new THREE.MeshPhysicalMaterial({ color: 0x75797f, metalness: .82, roughness: .37, clearcoat: .30, clearcoatRoughness: .30, envMapIntensity: 1.30, side: THREE.DoubleSide, normalMap: null }), { key: 'lak', fLight: LAKL });
   const dark = std({ vertexColors: true, roughness: .42, metalness: .35, side: THREE.DoubleSide }), gloss = std({ vertexColors: true, roughness: .12, metalness: .45, side: THREE.DoubleSide }), soft = std({ vertexColors: true, roughness: .62, metalness: 0, side: THREE.DoubleSide }), metal = std({ color: 0xaeb2b8, metalness: 1, roughness: .24, side: THREE.DoubleSide });
   const parts = {}, add = (g, m, p = body, sh = true, name) => { const o = new THREE.Mesh(g, m); o.castShadow = sh && (!licht || /deur|motorkap|scherm|klep|bumper|softtop|chassis/.test(name || '')); o.receiveShadow = true; p.add(o); if (name) { o.name = name; parts[name] = o; } return o; };

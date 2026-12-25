@@ -2,11 +2,11 @@
 // iedereen die het spel aangemeld opent, ziet ze dan. Zonder aanmelding, verbinding of opslag blijft alles gewoon werken.
 // Bezoekers mogen niet in de gedeelde lijst schrijven. Zij delen een uitdaaglink: wie die opent, krijgt de score in zijn lijst,
 // en de maker kan ze met één tik voor iedereen toevoegen.
-import { BIOMES } from './track.js?v=2612251219';
-import { RIVALEN, wieIs } from './rivals.js?v=2612251219';
-import { RIDERS } from './people.js?v=2612251219';
-import { FIREBASE_PROJECT } from './instelling.js?v=2612251219';
-import { online } from './online.js?v=2612251219';
+import { BIOMES } from './track.js?v=2612251236';
+import { RIVALEN, wieIs } from './rivals.js?v=2612251236';
+import { RIDERS } from './people.js?v=2612251236';
+import { FIREBASE_PROJECT } from './instelling.js?v=2612251236';
+import { online } from './online.js?v=2612251236';
 const thuis = /(^|\.)(claude\.ai|claudeusercontent\.com)$/.test(location.hostname) || !!window.claude, LINK = thuis || !/^https?:$/.test(location.protocol) ? 'https://claude.ai/artifact/PgJrCSPVd2AYT78WQz3Lb9' : location.origin + location.pathname;
 // avatars bij je naam: Yvan en de liftsters meteen, een rivaal zodra je hem één keer hebt ingehaald
 const AVATARS = ['yvan', ...RIDERS.map(r => r.id), ...RIVALEN.map(r => r.id)];
