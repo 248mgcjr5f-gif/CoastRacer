@@ -1,23 +1,23 @@
 // Coast Racer: spelverloop, besturing, camera en scherminfo
 import * as THREE from 'three';
-import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612251203';
-import { U, skyU, Post, ANI } from './fx.js?v=2612251203';
-import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612251203';
-import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612251203';
-import { World } from './world.js?v=2612251203';
-import { makeRoadster } from './car.js?v=2612251203';
-import { makeTraffic, trafficMats } from './traffic.js?v=2612251203';
-import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612251203';
-import { prop, loadFlora } from './props.js?v=2612251203';
-import { loadBuild } from './houses.js?v=2612251203';
-import { HOUSES } from './village.js?v=2612251203';
-import { Audio } from './audio.js?v=2612251203';
-import { Top } from './top.js?v=2612251203';
-import { Garage } from './garage.js?v=2612251203';
-import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612251203';
-import { WAGENS } from './wagens.js?v=2612251203';
-import { Slot } from './slot.js?v=2612251203';
-import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612251203';
+import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612251215';
+import { U, skyU, Post, ANI } from './fx.js?v=2612251215';
+import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612251215';
+import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612251215';
+import { World } from './world.js?v=2612251215';
+import { makeRoadster } from './car.js?v=2612251215';
+import { makeTraffic, trafficMats } from './traffic.js?v=2612251215';
+import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612251215';
+import { prop, loadFlora } from './props.js?v=2612251215';
+import { loadBuild } from './houses.js?v=2612251215';
+import { HOUSES } from './village.js?v=2612251215';
+import { Audio } from './audio.js?v=2612251215';
+import { Top } from './top.js?v=2612251215';
+import { Garage } from './garage.js?v=2612251215';
+import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612251215';
+import { WAGENS } from './wagens.js?v=2612251215';
+import { Slot } from './slot.js?v=2612251215';
+import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612251215';
 
 const $ = i => document.getElementById(i), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('costa-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('costa-' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -78,7 +78,7 @@ async function load() {
   const bar = $('bar'), set = (p, t) => { bar.style.transform = `scaleX(${1 - p})`; $('loadP').textContent = Math.round(p * 100) + '%'; $('load').style.setProperty('--p', p); if (t) $('loadTxt').textContent = t; }; resize(); set(.03, 'Asfalt gieten'); await tick();
   try { await Promise.race([Promise.all(['800 40px "Barlow Condensed"', 'italic 800 40px "Barlow Condensed"', '60px "Mr Dafoe"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]); } catch { }
   world = new World(scene, ren, Q); window.world = world; set(.12, 'Roadster poetsen'); await tick();
-  car = makeRoadster(); scene.add(car.group); set(.22, 'Yvan zoekt zijn zonnebril'); await tick();
+  car = makeRoadster(qName !== 'hoog'); scene.add(car.group); set(.22, 'Yvan zoekt zijn zonnebril'); await tick();
   rivalen.haal(laadMens).catch(() => { }); const sky0 = world.ready('riviera'), fl0 = Promise.all([loadFlora(), loadBuild(qName === 'laag' ? 256 : 512)]); await loadPeople(p => set(.22 + p * .10)); yvan = yvanSeated(); yvan.group.position.copy(car.seat.l); car.body.add(yvan.group); yStand = yvanStanding(); scene.add(yStand.group); await tick();
   for (const r of RIDERS) { const a = riderSeated(r), b = riderStanding(r); a.group.position.copy(car.seat.r); a.group.visible = false; car.body.add(a.group); b.group.visible = false; scene.add(b.group); riders[r.id] = { d: r, sit: a, st: b }; await tick(); }
   const cols = [0xa81f18, 0xd2cec0, 0xbf4d18, 0x1f4a78, 0xd6d4cb, 0xd89a16, 0x1a5290, 0x47563a, 0x7c1a26, 0x2a2d34]; const kinds = ['hatch', 'sedan', 'camper', 'break', 'van', 'hatch', 'truck', 'sedan', 'break']; kinds.forEach((k, i) => { const t = makeTraffic(k, cols[i % cols.length]); t.group.visible = false; scene.add(t.group); traffic.push({ ...t, s: -1e4, lat: 0, v: 20, tl: 0, side: 0, on: false }); });

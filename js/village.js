@@ -1,7 +1,7 @@
 // De gebouwen per landschap, allemaal eigen ontwerp
 import * as THREE from 'three';
-import { V, M, limb, sph, cyl, lerp, clamp, sstep, TAU } from './util.js?v=2612251203';
-import { mk, PL, BR, TI, SL, WO, ST, LO, RI, ZI, SN, LA, WI, FL, KA, WK, SC } from './houses.js?v=2612251203';
+import { V, M, limb, sph, cyl, lerp, clamp, sstep, TAU } from './util.js?v=2612251215';
+import { mk, PL, BR, TI, SL, WO, ST, LO, RI, ZI, SN, LA, WI, FL, KA, WK, SC } from './houses.js?v=2612251215';
 
 const lathe = (p, n = 20) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(q[0], q[1])), n), cone = (r, h, n = 16) => new THREE.ConeGeometry(r, h, n), GREEN = [.21, .36, .11], PINK = [.92, .13, .42];
 // geverfd hout: gewenste kleur gedeeld door het gemiddelde van de houttextuur
