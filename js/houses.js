@@ -1,7 +1,7 @@
 // Gebouwen: echte muren met diepe ramen, luiken, balkons en pannendaken. Alles deelt één materiaal met gestapelde texturen.
 import * as THREE from 'three';
-import { V, M, limb, sph, cyl, lerp, clamp, sstep, rng, TAU } from './util.js?v=2612251155';
-import { patch, loadImage, ANI } from './fx.js?v=2612251155';
+import { V, M, limb, sph, cyl, lerp, clamp, sstep, rng, TAU } from './util.js?v=2612251203';
+import { patch, loadImage, ANI } from './fx.js?v=2612251203';
 
 // lagen in ground/bouw.webp en hun tegelmaat in meter
 export const PL = 0, BR = 1, TI = 2, SL = 3, WO = 4, ST = 5, LO = 6, RI = 7, ZI = 8, SN = 9, LA = 10, WI = 11, FL = 12, KA = 13, WK = 14, SC = 15;
