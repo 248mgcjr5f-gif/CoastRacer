@@ -1,8 +1,8 @@
 // De roadster van Yvan (eigen ontwerp) en het overige verkeer
 import * as THREE from 'three';
-import { V, M, merge, limb, box, cyl, sph, lerp, clamp, sstep, canvasTex, TAU, col } from './util.js?v=2612251236';
-import { std, patch } from './fx.js?v=2612251236';
-import { neus, staart, cabine, stuurwiel, kus, wiel, klauw, zetLicht, embleemTex, binnen, LAMP, KIEUW } from './afwerking.js?v=2612251236';
+import { V, M, merge, limb, box, cyl, sph, lerp, clamp, sstep, canvasTex, TAU, col } from './util.js?v=2612251347';
+import { std, patch } from './fx.js?v=2612251347';
+import { neus, staart, cabine, stuurwiel, kus, wiel, klauw, zetLicht, embleemTex, binnen, LAMP, KIEUW } from './afwerking.js?v=2612251347';
 
 // Vloeiende tabelcurve (monotone Hermite)
 export const curve = P => { const n = P.length, m = []; const d = i => (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]); for (let i = 0; i < n; i++) { if (i === 0) m.push(d(0)); else if (i === n - 1) m.push(d(n - 2)); else { const a = d(i - 1), b = d(i); m.push(a * b <= 0 ? 0 : 2 * a * b / (a + b)); } }

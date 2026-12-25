@@ -1,8 +1,8 @@
 // Fijne afwerking van de roadster: de neus (roosters, koplampen, splitter) en het interieur
 import * as THREE from 'three';
-import { M, merge, limb as limb0, box, cyl, sph, lerp, clamp, canvasTex, TAU } from './util.js?v=2612251236';
-import { std, patch } from './fx.js?v=2612251236';
-import { curve, cr, geo, opRand } from './car.js?v=2612251236';
+import { M, merge, limb as limb0, box, cyl, sph, lerp, clamp, canvasTex, TAU } from './util.js?v=2612251347';
+import { std, patch } from './fx.js?v=2612251347';
+import { curve, cr, geo, opRand } from './car.js?v=2612251347';
 
 // op telefoons: dezelfde vormen met minder vlakken
 let LICHT = false; export const zetLicht = v => { LICHT = v; };

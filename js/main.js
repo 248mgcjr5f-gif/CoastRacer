@@ -1,23 +1,23 @@
 // Coast Racer: spelverloop, besturing, camera en scherminfo
 import * as THREE from 'three';
-import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612251236';
-import { U, skyU, Post, ANI } from './fx.js?v=2612251236';
-import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612251236';
-import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612251236';
-import { World } from './world.js?v=2612251236';
-import { makeRoadster } from './car.js?v=2612251236';
-import { makeTraffic, trafficMats } from './traffic.js?v=2612251236';
-import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612251236';
-import { prop, loadFlora } from './props.js?v=2612251236';
-import { loadBuild } from './houses.js?v=2612251236';
-import { HOUSES } from './village.js?v=2612251236';
-import { Audio } from './audio.js?v=2612251236';
-import { Top } from './top.js?v=2612251236';
-import { Garage } from './garage.js?v=2612251236';
-import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612251236';
-import { WAGENS } from './wagens.js?v=2612251236';
-import { Slot } from './slot.js?v=2612251236';
-import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612251236';
+import { V, col, clamp, lerp, damp, sstep, rng, noise, TAU } from './util.js?v=2612251347';
+import { U, skyU, Post, ANI } from './fx.js?v=2612251347';
+import { Track, BIOMES, HW, GAP, STAGES, ROUTE, TUN, halte, DRUK } from './track.js?v=2612251347';
+import { hallo, dag, zin, KIES, klapZin, tikZin, vastZin, wensZin, een } from './praat.js?v=2612251347';
+import { World } from './world.js?v=2612251347';
+import { makeRoadster } from './car.js?v=2612251347';
+import { makeTraffic, trafficMats } from './traffic.js?v=2612251347';
+import { loadPeople, load as laadMens, clipLen, yvanSeated, yvanStanding, RIDERS, riderSeated, riderStanding, uHair } from './people.js?v=2612251347';
+import { prop, loadFlora } from './props.js?v=2612251347';
+import { loadBuild } from './houses.js?v=2612251347';
+import { HOUSES } from './village.js?v=2612251347';
+import { Audio } from './audio.js?v=2612251347';
+import { Top } from './top.js?v=2612251347';
+import { Garage } from './garage.js?v=2612251347';
+import { Rivalen, RIVALEN, wieIs } from './rivals.js?v=2612251347';
+import { WAGENS } from './wagens.js?v=2612251347';
+import { Slot } from './slot.js?v=2612251347';
+import { CAR, MARGE, place, apart, dist, span } from './hit.js?v=2612251347';
 
 const $ = i => document.getElementById(i), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('costa-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('costa-' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -98,13 +98,14 @@ function makePortraits() {
 /* ---------- ritten ---------- */
 function newTrack(b, endless, seed) { $('lichten').className = ''; $('count').className = ''; werpTerug(); S.crashdood = 0; S.remW = 0; S.smk = 0; S.rol = 0; S.lean = 0; S.ver = 0; slot.weg(); S.podium = null; rivalen.opruimen(); audio.duck(1); S.cr = null; S.rel = 0; S.spinA = 0; S.rv = 0; S.kick = 0; S.wob = 0; S.swq = null; S.dropping = null; out = null; for (const f of fly) scene.remove(f.o); fly.length = 0; document.body.classList.remove('cine'); pk = null; car.setDoor(1, 0); world?.pano.get(b); track = new Track(seed ?? (Math.random() * 1e6 | 0), b, endless); window.track = track; world.reset(track); world.menuSun = false; S.commit = false; for (const t of traffic) { t.on = false; t.group.visible = false; } for (const r of RIDERS) riders[r.id].st.group.visible = false; ringG.visible = false; }
 function fade(f, w) { const e = $('fade'); e.className = 'on'; Promise.all([new Promise(r => setTimeout(r, 380)), w && Promise.race([w, new Promise(r => setTimeout(r, 3500))])]).then(() => { f(); setTimeout(() => e.className = '', 120); }); }
+const weg = () => { S.shown = false; $('panel').classList.remove('on'); document.body.classList.remove('done'); }; // uitslag pas vergeten als de nieuwe rit echt klaarstaat, anders springt hij terug
 function start(endless, b = 'riviera') {
-  audio.unlock(); fade(() => {
+  audio.unlock(); fade(() => { weg();
     S.endless = endless; newTrack(b, endless, window.SEED); Object.assign(S, { lot: Math.random() * 1e4 | 0, inE: -9, wens: null, wensE: -1, bocht: 0, rid: Date.now().toString(36) + (Math.random() * 1e6 | 0).toString(36), quit: 0, cardE: 0, posts: 0, del: 0, mode: 'intro', t: 0, leeg: 0, jaag: -1, klapT: -99, klapN: 0, kras: 0, drT: -99, inT: 0, al: new Set(), told: 0, miss: 0, from: -1e9, krap: clamp(store.get('klok', 0), -3, 8), score: 0, s: 14, v: 0, vy: 0, psi: 0, steer: 0, slip: 0, drift: 0, turbo: .6, side: 0, stage: 0, pass: null, met: [], shake: 0, camPsi: 0, near: 0, runT: 0, tun: 0, msgT: 9, combo: 0, top: 0, drifts: 0, cd: 3.9, cont: 0, talk: 8, zog: 0, sayE: 0, kaart: !endless }); S.time = klok(track.stages[0]); S.x = track.cx0(14); S.y = track.hy(14); klim(endless ? null : top.lijst());
     yStand.group.visible = false; yvan.group.visible = true; setPass(null); document.body.dataset.mode = 'race'; document.body.classList.toggle('endless', endless); rivalen.begin(endless); hud(true); if (window.TEST) for (let i = 0; i < 20; i++) world.update(14, V(), 1); if (touch) { $('hint').className = 'on'; setTimeout(() => $('hint').className = '', 9000); } audio.play(1); if (endless) stageCard();
   }, world.ready(b));
 }
-function toMenu() { fade(() => { S.mode = 'menu'; newTrack('riviera', true); document.body.dataset.mode = 'menu'; $('panel').classList.remove('on'); yStand.group.visible = true; setPass(null); audio.play(0); fillMenu(); }); }
+function toMenu() { fade(() => { weg(); S.mode = 'menu'; newTrack('riviera', true); document.body.dataset.mode = 'menu'; $('panel').classList.remove('on'); yStand.group.visible = true; setPass(null); audio.play(0); fillMenu(); }); }
 function setPass(id) { for (const r of RIDERS) riders[r.id].sit.group.visible = r.id === id; S.pass = id; $('pass').className = id ? 'on' : ''; if (id) { $('passImg').src = portraits[id]; $('passName').textContent = riders[id].d.name; $('passPerk').textContent = riders[id].d.perkT; } }
 const perk = p => S.pass && riders[S.pass].d.perk === p;
 
@@ -489,7 +490,7 @@ $('bStart').onclick = () => { audio.unlock(); audio.munt(); start(false); }; $('
 $('lands').replaceChildren(...Object.entries(BIOMES).map(([k, b]) => { const e = document.createElement('button'), h = x => '#' + x.toString(16).padStart(6, '0'); e.type = 'button'; e.style.background = `url("${new URL('../beeld/' + k + '.webp', import.meta.url)}") 50% 20%/auto 128% no-repeat,linear-gradient(${h(b.sky[0])},${h(b.sky[1])} 45%,${h(b.sky[2])} 72%,${h(b.rots ? 0x4a4238 : 0)} 73%)`; const s = document.createElement('span'); s.textContent = b.name; e.append(s); e.onclick = () => { $('cruise').classList.remove('on'); start(true, k); }; return e; }));
 addEventListener('pointerdown', () => { if (S.mode === 'pickup' && S.pt > .5 || S.mode === 'finish' && S.ft > 1.8) S.skip = true; }); addEventListener('keydown', () => { if (S.mode === 'pickup' && S.pt > 1 || S.mode === 'finish' && S.ft > 1.8) S.skip = true; });
 $('bPause').onclick = () => togglePause(); $('bResume').onclick = () => togglePause(); $('bCam').onclick = nextCam; $('bRadio').onclick = () => audio.next(); $('bStop').onclick = () => { $('pause').classList.remove('on'); audio.pause(false); if (!S.endless && S.score < 1000) return toMenu(); S.mode = 'over'; S.ft = 9; S.quit = 1; S.shown = false; document.body.classList.remove('done'); results(false); };
-$('bAgain').onclick = () => { audio.munt(); top.stuur(); $('panel').classList.remove('on'); S.shown = false; document.body.classList.remove('done'); start(S.endless, track.stages[0].biome); }; $('bMenu').onclick = () => { top.stuur(); S.shown = false; document.body.classList.remove('done'); toMenu(); }; $('bCont').onclick = () => { $('panel').classList.remove('on'); S.shown = false; document.body.classList.remove('done'); S.cont++; S.leeg = 0; S.time = Math.ceil(track.rijtijd(S.s, eind(track.stage(S.s))) + 9); S.score /= 2; klim(S.doel); S.mode = 'race'; audio.duck(1); };
+$('bAgain').onclick = () => { audio.munt(); top.stuur(); $('panel').classList.remove('on'); start(S.endless, track.stages[0].biome); }; $('bMenu').onclick = () => { top.stuur(); toMenu(); }; $('bCont').onclick = () => { $('panel').classList.remove('on'); S.shown = false; document.body.classList.remove('done'); S.cont++; S.leeg = 0; S.time = Math.ceil(track.rijtijd(S.s, eind(track.stage(S.s))) + 9); S.score /= 2; klim(S.doel); S.mode = 'race'; audio.duck(1); };
 const muteLbl = () => document.querySelectorAll('.mute').forEach(b => { b.textContent = audio.muted ? 'Geluid: uit' : 'Geluid: aan'; b.setAttribute('aria-pressed', String(!audio.muted)); }); const mute = () => { audio.toggle(); muteLbl(); }; muteLbl(); setInterval(() => { $('snd').className = !audio.ok && !audio.muted && audio.c && !audio.paused && S.mode !== 'load' ? 'on' : ''; }, 700); document.querySelectorAll('.mute').forEach(b => b.onclick = mute);
 document.querySelectorAll('[data-q]').forEach(b => { b.classList.toggle('sel', b.dataset.q === qName); b.onclick = () => { store.set('kwaliteit', b.dataset.q); location.reload(); }; });
 audio.onTrack = t => { const e = $('radio'); $('radioT').textContent = t; e.className = ''; void e.offsetWidth; e.className = 'on'; };
